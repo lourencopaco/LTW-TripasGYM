@@ -1,1 +1,13 @@
-[![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=23316644&assignment_repo_type=AssignmentRepo)
+## Páginas Desenvolvidas:
+1. **Página Principal (Home Page):** `index.html`
+2. **Página de Modalidades (Lista/Cards):** `classes.html`
+3. **Página de Login (Formulário):** `login.html`
+
+## Como abrir o projeto:
+Como o projeto atualmente consiste apenas em ficheiros estáticos (HTML e CSS), não é necessário nenhum servidor ou configuração adicional.
+
+Para visualizar:
+1. Faça clone ou descarregue este repositório.
+2. Navegue até à pasta principal do projeto.
+3. Dê um duplo clique no ficheiro `index.html` para abri-lo no seu browser de preferência (Google Chrome, Firefox, etc.).
+4. A partir daí, pode usar a navegação do próprio site para visitar as outras páginas.
