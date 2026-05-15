@@ -1,0 +1,131 @@
+<?php
+
+// CONEXÃO À BASE DE DADOS:
+
+define('DB_PATH', __DIR__ . '/gym.db');
+
+function get_db(): PDO {
+    static $db = null;
+    if ($db === null) {
+        $db = new PDO('sqlite:' . DB_PATH);
+        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+        $db->exec('PRAGMA foreign_keys = ON;');
+    }
+    return $db;
+}
+
+
+// UTILIZADORES:
+
+function get_utilizador_by_username(string $username): array|false {
+    $stmt = get_db()->prepare('SELECT * FROM utilizador WHERE username = ?');
+    $stmt->execute([$username]);
+    return $stmt->fetch();
+}
+
+function get_utilizador_by_id(int $id): array|false {
+    $stmt = get_db()->prepare('SELECT * FROM utilizador WHERE id = ?');
+    $stmt->execute([$id]);
+    return $stmt->fetch();
+}
+
+function criar_utilizador(string $username, string $password, string $nome, string $email, int $id_plano): bool {
+    $hash = password_hash($password, PASSWORD_BCRYPT);
+    $stmt = get_db()->prepare(
+        'INSERT INTO utilizador (username, password, nome, email, id_plano) VALUES (?, ?, ?, ?, ?)'
+    );
+    return $stmt->execute([$username, $hash, $nome, $email, $id_plano]);
+}
+
+function verificar_login(string $username, string $password): array|false {
+    $user = get_utilizador_by_username($username);
+    if ($user && password_verify($password, $user['password'])) {
+        return $user;
+    }
+    return false;
+}
+
+
+// MODALIDADES:
+
+function get_modalidades(): array {
+    return get_db()->query('SELECT * FROM modalidade ORDER BY nome')->fetchAll();
+}
+
+function get_modalidade_by_id(int $id): array|false {
+    $stmt = get_db()->prepare('SELECT * FROM modalidade WHERE id = ?');
+    $stmt->execute([$id]);
+    return $stmt->fetch();
+}
+
+
+// AULAS:
+
+function get_aulas(): array {
+    return get_db()->query('
+        SELECT aula.*, modalidade.nome AS modalidade, instrutor.nome AS instrutor
+        FROM aula
+        LEFT JOIN modalidade ON aula.id_modalidade = modalidade.id
+        LEFT JOIN instrutor  ON aula.id_instrutor  = instrutor.id
+        ORDER BY dia_semana, hora_inicio
+    ')->fetchAll();
+}
+
+function get_aulas_por_dia(string $dia): array {
+    $stmt = get_db()->prepare('
+        SELECT aula.*, modalidade.nome AS modalidade, instrutor.nome AS instrutor
+        FROM aula
+        LEFT JOIN modalidade ON aula.id_modalidade = modalidade.id
+        LEFT JOIN instrutor  ON aula.id_instrutor  = instrutor.id
+        WHERE aula.dia_semana = ?
+        ORDER BY hora_inicio
+    ');
+    $stmt->execute([$dia]);
+    return $stmt->fetchAll();
+}
+
+function contar_inscritos(int $id_aula): int {
+    $stmt = get_db()->prepare('SELECT COUNT(*) FROM inscricao WHERE id_aula = ?');
+    $stmt->execute([$id_aula]);
+    return (int) $stmt->fetchColumn();
+}
+
+// INSCRIÇÕES:
+
+function get_inscricoes_utilizador(int $id_utilizador): array {
+    $stmt = get_db()->prepare('
+        SELECT inscricao.*, modalidade.nome AS modalidade, aula.dia_semana, aula.hora_inicio
+        FROM inscricao
+        JOIN aula       ON inscricao.id_aula       = aula.id
+        JOIN modalidade ON aula.id_modalidade       = modalidade.id
+        WHERE inscricao.id_utilizador = ?
+        ORDER BY aula.dia_semana, aula.hora_inicio
+    ');
+    $stmt->execute([$id_utilizador]);
+    return $stmt->fetchAll();
+}
+
+function inscrever_em_aula(int $id_utilizador, int $id_aula): bool {
+    // Verificar se há vagas
+    $stmt = get_db()->prepare('SELECT capacidade_max FROM aula WHERE id = ?');
+    $stmt->execute([$id_aula]);
+    $aula = $stmt->fetch();
+    if (!$aula || contar_inscritos($id_aula) >= $aula['capacidade_max']) {
+        return false; // sem vagas
+    }
+    $stmt = get_db()->prepare('INSERT OR IGNORE INTO inscricao (id_utilizador, id_aula) VALUES (?, ?)');
+    return $stmt->execute([$id_utilizador, $id_aula]);
+}
+
+function cancelar_inscricao(int $id_utilizador, int $id_aula): bool {
+    $stmt = get_db()->prepare('DELETE FROM inscricao WHERE id_utilizador = ? AND id_aula = ?');
+    return $stmt->execute([$id_utilizador, $id_aula]);
+}
+
+
+// PLANOS:
+
+function get_planos(): array {
+    return get_db()->query('SELECT * FROM plano ORDER BY preco_mensal')->fetchAll();
+}
