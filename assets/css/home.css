@@ -1,0 +1,219 @@
+/* HERO SECTION */
+.hero {
+  background: linear-gradient(rgba(13, 21, 48, 0.7), rgba(13, 21, 48, 0.7)), url('../images/background1.png');
+  background-size: cover;
+  background-position: center;
+  height: 110vh;
+  display: flex;
+  align-items: center;
+  color: var(--color-white);
+}
+
+.hero-top-text {
+  letter-spacing: 2px;
+}
+
+.hero h1 {
+  font-size: 64px;
+  line-height: 1.1;
+  margin: 10px 0 30px;
+}
+
+.hero h1 span {
+  color: var(--color-accent);
+}
+
+.hero-btns {
+  margin-top: 20px;
+}
+
+/* INFO ROW (GRID) */
+.info-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--color-white);
+  padding: 30px 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  margin-top: -50px;
+  position: relative;
+  z-index: 10;
+}
+
+.info-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  border-right: 1px solid var(--color-light-gray);
+}
+
+.info-box:last-child {
+  border-right: none;
+}
+
+.info-box h4 {
+  font-size: 18px;
+}
+
+.info-box p {
+  font-size: 14px;
+  color: var(--color-text-light);
+}
+
+/* SOBRE NÓS */
+.about {
+  padding: 80px 0;
+  background: var(--color-white);
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  align-items: center;
+}
+
+.about img {
+  width: 100%;
+  border-radius: 4px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.section-title-yellow {
+  color: var(--color-accent);
+}
+
+.about-subtitle {
+  font-size: 38px;
+  margin-bottom: 20px;
+}
+
+/* FAIXA DE DESTAQUES */
+.faixa-destaques {
+  background-color: #ffffff;
+  padding: 30px 0;
+  position: relative;
+  z-index: 5;
+  transform: skewY(-2deg);
+  margin-top: -35px;
+}
+
+.grid-destaques {
+  display: flex;
+  justify-content: space-around;
+  transform: skewY(2deg);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  color: var(--color-dark);
+}
+
+.emoji {
+  font-size: 30px;
+  margin-right: 15px;
+}
+
+.item h3 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.item p {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+/* SECÇÃO AULAS E CARDS (GRID) */
+.classes-section,
+.aulas-preview {
+  padding: 80px 0;
+  background: var(--color-light);
+}
+
+.classes-grid,
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+  margin-top: 40px;
+}
+
+.class-card,
+.preview-card {
+  background: var(--color-dark);
+  color: var(--color-white);
+  text-decoration: none;
+  border-bottom: 4px solid var(--color-accent);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.class-card:hover,
+.preview-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+}
+
+.class-card img,
+.preview-card img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  display: block;
+  opacity: 0.9;
+}
+
+.class-card h3,
+.tag-aula {
+  padding: 20px;
+  text-align: center;
+  letter-spacing: 1px;
+  background-color: var(--color-dark);
+  color: white;
+}
+
+.tag-aula {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+}
+
+/* HORÁRIOS */
+.schedule-section {
+  padding: 80px 0;
+}
+
+.schedule-title {
+  text-align: center;
+  font-size: 40px;
+  margin-bottom: 30px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-white);
+  margin-top: 30px;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+th {
+  background: var(--color-primary-dark);
+  color: var(--color-accent);
+  padding: 18px;
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+}
+
+td {
+  border: 1px solid var(--color-light-gray);
+  padding: 15px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-text);
+}

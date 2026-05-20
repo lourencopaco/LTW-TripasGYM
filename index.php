@@ -16,22 +16,11 @@ $nome_utilizador = $logado ? $_SESSION['nome'] : "";
   <header>
     <nav class="container">
       <a href="index.php" class="logo">
-        <svg class="nav-icon" viewBox="0 0 100 100" width="22" height="26" aria-hidden="true">
-          <g fill="currentColor">
-            <rect x="45" y="20" width="10" height="70" rx="2"/>
-            <polygon points="50,5 40,25 60,25"/> 
-            <rect x="20" y="40" width="8" height="25" rx="1"/>
-            <rect x="20" y="60" width="30" height="6" rx="1"/>
-            <polygon points="24,25 18,45 30,45"/>
-            <rect x="72" y="40" width="8" height="25" rx="1"/>
-            <rect x="50" y="60" width="30" height="6" rx="1"/>
-            <polygon points="76,25 70,45 82,45"/>
-          </g>
-        </svg>TRIPAS<span>GYM</span>
+        <span style="font-size: 40px; margin-right: 10px;">🏋️</span>TRIPAS<span>GYM</span>
       </a>
       <ul>
         <li><a href="#sobre">SOBRE NÓS</a></li>
-        <li><a href="classes.html">AULAS</a></li>
+        <li><a href="classes.php">AULAS</a></li>
         <li><a href="#instalacoes">INSTALAÇÕES</a></li>
         <li><a href="#horarios">HORÁRIOS</a></li>
         <li><a href="#contactos">CONTACTOS</a></li>
@@ -40,7 +29,7 @@ $nome_utilizador = $logado ? $_SESSION['nome'] : "";
           <li><a href="#" style="color: var(--color-accent);">OLÁ, <?php echo htmlspecialchars($nome_utilizador); ?></a></li>
           <li><a href="logout.php" style="color: #ff4444;">SAIR</a></li>
         <?php else: ?>
-          <li><a href="login.php" class="btn-yellow">ADERE JÁ</a></li>
+          <li><a href="registo.php" class="btn-yellow">ADERE JÁ</a></li>
         <?php endif; ?>
       </ul>
     </nav>
@@ -53,7 +42,7 @@ $nome_utilizador = $logado ? $_SESSION['nome'] : "";
         <h1>TREINA COM<br><span>RAÇA E PAIXÃO!</span></h1>
         <div class="hero-btns">
           <?php if (!$logado): ?>
-            <a href="login.php" class="btn-yellow">ADERE AGORA</a>
+            <a href="registo.php" class="btn-yellow">ADERE AGORA</a>
           <?php endif; ?>
           <a href="#sobre" class="btn-outline">SABER MAIS</a>
         </div>
@@ -144,14 +133,14 @@ $nome_utilizador = $logado ? $_SESSION['nome'] : "";
         <div class="footer-cta">
           <h2>ADERE AO <span>TRIPASGYM!</span></h2>
           <p>Inscreve-te já e começa a transformar o teu corpo hoje!</p>
-          <a href="login.php" class="btn-yellow">ADERE JÁ</a>
+          <a href="registo.php" class="btn-yellow">ADERE JÁ</a>
         </div>
 
         <div class="footer-column">
           <h3>LINKS ÚTEIS</h3>
           <ul>
             <li><a href="#sobre">• Sobre Nós</a></li>
-            <li><a href="classes.html">• Aulas</a></li>
+            <li><a href="classes.php">• Aulas</a></li>
             <li><a href="#horarios">• Horários</a></li>
             <li><a href="#contactos">• Contactos</a></li>
           </ul>
