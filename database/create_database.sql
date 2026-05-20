@@ -70,6 +70,19 @@ CREATE TABLE IF NOT EXISTS inscricao (
     UNIQUE(id_utilizador, id_aula)               -- sem inscrições duplicadas
 );
 
+-- ─────────────────────────────────────────
+-- MENSAGENS DE CONTACTO
+-- ─────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS mensagem_contacto (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome        TEXT    NOT NULL,
+    email       TEXT    NOT NULL,
+    assunto     TEXT,
+    mensagem    TEXT    NOT NULL,
+    data_envio  TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
+    lida        INTEGER NOT NULL DEFAULT 0 -- 0 para não lida, 1 para lida
+);
+
 
 -- ═════════════════════════════════════════
 -- DADOS DE EXEMPLO
@@ -113,3 +126,4 @@ INSERT INTO aula (id_modalidade, id_instrutor, dia_semana, hora_inicio, duracao_
 INSERT INTO inscricao (id_utilizador, id_aula) VALUES
     (2, 1), (2, 3),   -- João está no HIIT e Zumba
     (3, 3), (3, 7);   -- Ana está na Zumba e Pilates
+

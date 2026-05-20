@@ -54,6 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         <button type="submit" class="btn-yellow btn-full">ENTRAR</button>
       </form>
+      <p class="login-footer">Ainda não tens conta? <a href="registo.php" style="color: var(--color-primary); font-weight: bold;">Regista-te aqui</a></p>
       <p class="login-footer"><a href="index.php" class="link-back">Voltar ao início</a></p>
     </div>
   </main>

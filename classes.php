@@ -9,12 +9,12 @@
 
   <header>
     <nav class="container">
-      <a href="index.html" class="logo">
+      <a href="index.php" class="logo">
       <span style="font-size: 50px;">🏋️</span>TRIPAS<span>GYM</span>
       </a>
       <ul>
-        <li><a href="index.html">INÍCIO</a></li>
-        <li><a href="classes.html" class="nav-active">AULAS</a></li>
+        <li><a href="index.php">INÍCIO</a></li>
+        <li><a href="classes.php" class="nav-active">AULAS</a></li>
       </ul>
     </nav>
   </header>
@@ -36,14 +36,14 @@
         <div class="footer-cta">
           <h2>ADERE AO <span>TRIPASGYM!</span></h2>
           <p>Inscreve-te já e começa a transformar o teu corpo hoje!</p>
-          <a href="login.html" class="btn-yellow">ADERE JÁ</a>
+          <a href="login.php" class="btn-yellow">ADERE JÁ</a>
         </div>
         <div class="footer-column">
           <h3>LINKS ÚTEIS</h3>
           <ul>
-            <li><a href="index.html#sobre">• Sobre Nós</a></li>
-            <li><a href="classes.html">• Aulas</a></li>
-            <li><a href="index.html#horarios">• Horários</a></li>
+            <li><a href="index.php#sobre">• Sobre Nós</a></li>
+            <li><a href="classes.php">• Aulas</a></li>
+            <li><a href="index.php#horarios">• Horários</a></li>
           </ul>
         </div>
         <div class="footer-column">

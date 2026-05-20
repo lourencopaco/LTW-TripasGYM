@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Oswald:wght@500;700&display=swap');
+
+:root {
+  --color-primary: #1a2a5e;
+  --color-primary-dark: #111e47;
+  --color-accent: #f5c400;
+  --color-accent-dark: #d4a900;
+  --color-white: #ffffff;
+  --color-light: #f0f2f5;
+  --color-light-gray: #e2e5ea;
+  --color-mid-gray: #8a94a6;
+  --color-dark: #0d1530;
+  --color-text: #1a1a2e;
+  --color-text-light: #5a6377;
+  --font-heading: 'Oswald', sans-serif;
+  --font-body: 'Barlow', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: #f4f4f4;
+  color: var(--color-primary-dark);
+}
+
+h1, h2, h3, h4, h5, h6, .logo {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+}
+
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
