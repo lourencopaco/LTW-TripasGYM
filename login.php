@@ -13,7 +13,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($user) {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['nome'] = $user['nome'];
-        // Redireciona para uma página de dashboard ou para a home
         header("Location: index.php"); 
         exit;
     } else {
@@ -32,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <header>
     <nav class="container">
       <a href="index.php" class="logo">
-        <span style="font-size: 50px;">🏋️</span>TRIPAS<span>GYM</span>
+        <span class="logo-icon">🏋️</span>TRIPAS<span>GYM</span>
       </a>
     </nav>
   </header>
