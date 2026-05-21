@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <header>
     <nav class="container">
       <a href="index.php" class="logo">
-        <span style="font-size: 50px;">🏋️</span>TRIPAS<span>GYM</span>
+        <span class="logo-icon">🏋️</span>TRIPAS<span>GYM</span>
       </a>
     </nav>
   </header>

@@ -4,3 +4,8 @@
 @import url('home.css');
 @import url('login.css');
 @import url('responsive.css');
+
+.logo .logo-icon {
+  font-size: 50px;
+  margin-right: 5px;
+}

@@ -16,7 +16,7 @@ $nome_utilizador = $logado ? $_SESSION['nome'] : "";
   <header>
     <nav class="container">
       <a href="index.php" class="logo">
-        <span style="font-size: 40px; margin-right: 10px;">🏋️</span>TRIPAS<span>GYM</span>
+        <span class="logo-icon">🏋️</span>TRIPAS<span>GYM</span>
       </a>
       <ul>
         <li><a href="#sobre">SOBRE NÓS</a></li>
