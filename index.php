@@ -3,8 +3,10 @@ require_once 'Database.inc.php';
 session_start();
 $logado = isset($_SESSION['user_id']);
 $nome_utilizador = $logado ? $_SESSION['nome'] : "";
+
+$db = get_db(); 
+$modalidades_preview = $db->query("SELECT * FROM modalidade LIMIT 3")->fetchAll(PDO::FETCH_ASSOC);
 ?>
-<!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
@@ -88,24 +90,19 @@ $nome_utilizador = $logado ? $_SESSION['nome'] : "";
     </section>
 
     <section class="aulas-preview container">
-      <div class="titulo-com-linha">
-        <h2>AS NOSSAS AULAS</h2>
-        <div class="linha-decorativa"></div>
-      </div>
-      <div class="preview-grid">
-        <div class="preview-card">
-          <img src="assets/images/classes/HIIT.png" alt="HIIT">
-          <div class="tag-aula">HIIT</div>
-        </div>
-        <div class="preview-card">
-          <img src="assets/images/classes/cycling.png" alt="Ciclismo">
-          <div class="tag-aula">CYCLING</div>
-        </div>
-        <div class="preview-card">
-          <img src="assets/images/classes/pilates.png" alt="Pilates">
-          <div class="tag-aula">PILATES</div>
-        </div>
-      </div>
+          <div class="titulo-com-linha">
+            <h2>AS NOSSAS AULAS</h2>
+            <div class="linha-decorativa"></div>
+          </div>
+          
+          <div class="preview-grid">
+            <?php foreach ($modalidades_preview as $mod): ?>
+              <div class="preview-card">
+                <img src="<?php echo htmlspecialchars($mod['imagem']); ?>" alt="<?php echo htmlspecialchars($mod['nome']); ?>">
+                <div class="tag-aula"><?php echo htmlspecialchars(strtoupper($mod['nome'])); ?></div>
+              </div>
+            <?php endforeach; ?>
+          </div>
     </section>
 
     <section id="horarios" class="container schedule-section">

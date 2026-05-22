@@ -1,3 +1,13 @@
+<?php
+//Ligar à base de dados
+require_once 'Database.inc.php';
+session_start();
+$db = get_db();
+
+//Ir buscar as modalidades à base de dados
+$stmt = $db->query("SELECT * FROM modalidade");
+$modalidades = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -15,18 +25,34 @@
       <ul>
         <li><a href="index.php">INÍCIO</a></li>
         <li><a href="classes.php" class="nav-active">AULAS</a></li>
+        
+        <?php if (isset($_SESSION['tipo']) && $_SESSION['tipo'] === 'admin'): ?>
+          <li><a href="admin_modalidades.php" style="color: var(--color-accent);">⚙️ GESTÃO</a></li>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['nome'])): ?>
+          <li><a href="logout.php">SAIR (<?php echo htmlspecialchars($_SESSION['nome']); ?>)</a></li>
+        <?php else: ?>
+          <li><a href="login.php">LOGIN</a></li>
+        <?php endif; ?>
       </ul>
     </nav>
   </header>
 
   <main class="container page-content">
     <h1 class="main-page-title">MODALIDADES</h1>
+    
     <div class="classes-grid">
-      <div class="class-card"><h3>CYCLING</h3><img src="assets/images/classes/cycling.png" alt="Cycling"></div>
-      <div class="class-card"><h3>HIIT</h3><img src="assets/images/classes/HIIT.png" alt="HIIT"></div>
-      <div class="class-card"><h3>ZUMBA</h3><img src="assets/images/classes/zumba.png" alt="Zumba"></div>
-      <div class="class-card"><h3>CROSSFIT</h3><img src="assets/images/classes/crossfit.png" alt="Crossfit"></div>
-      <div class="class-card"><h3>PILATES</h3><img src="assets/images/classes/pilates.png" alt="Pilates"></div>
+      <?php if (count($modalidades) > 0): ?>
+        <?php foreach ($modalidades as $mod): ?>
+          <div class="class-card">
+            <h3><?php echo htmlspecialchars($mod['nome']); ?></h3>
+            <img src="<?php echo htmlspecialchars($mod['imagem']); ?>" alt="<?php echo htmlspecialchars($mod['nome']); ?>">
+          </div>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <p style="text-align: center; grid-column: 1/-1;">Nenhuma modalidade disponível de momento.</p>
+      <?php endif; ?>
     </div>
   </main>
 
