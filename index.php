@@ -1,8 +1,15 @@
 <?php
 require_once 'Database.inc.php';
 session_start();
-$logado = isset($_SESSION['user_id']);
-$nome_utilizador = $logado ? $_SESSION['nome'] : "";
+
+// Buscar a foto de perfil do utilizador para o Header (caso esteja logado)
+$foto_header = "";
+if (isset($_SESSION['user_id'])) {
+    $dados_header = get_utilizador_by_id($_SESSION['user_id']);
+    if ($dados_header && !empty($dados_header['foto']) && file_exists($dados_header['foto'])) {
+        $foto_header = $dados_header['foto'];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -10,6 +17,7 @@ $nome_utilizador = $logado ? $_SESSION['nome'] : "";
   <meta charset="UTF-8">
   <title>TripasGYM — Início</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
 </head>
 <body>
 
@@ -18,20 +26,29 @@ $nome_utilizador = $logado ? $_SESSION['nome'] : "";
       <a href="index.php" class="logo">
         <span class="logo-icon">🏋️</span>TRIPAS<span>GYM</span>
       </a>
-      <ul>
-        <li><a href="#sobre">SOBRE NÓS</a></li>
-        <li><a href="classes.php">AULAS</a></li>
-        <li><a href="#instalacoes">INSTALAÇÕES</a></li>
-        <li><a href="#horarios">HORÁRIOS</a></li>
-        <li><a href="#contactos">CONTACTOS</a></li>
-        
-        <?php if ($logado): ?>
-          <li><a href="#" style="color: var(--color-accent);">OLÁ, <?php echo htmlspecialchars($nome_utilizador); ?></a></li>
-          <li><a href="logout.php" style="color: #ff4444;">SAIR</a></li>
-        <?php else: ?>
-          <li><a href="registo.php" class="btn-yellow">ADERE JÁ</a></li>
-        <?php endif; ?>
-      </ul>
+    <ul>
+      <li><a href="index.php#sobre">SOBRE NÓS</a></li>
+      <li><a href="classes.php">AULAS</a></li>
+      <li><a href="planos.php">PLANOS</a></li>
+      <li><a href="index.php#instalacoes">INSTALAÇÕES</a></li>
+      <li><a href="index.php#horarios">HORÁRIOS</a></li>
+      <li><a href="index.php#contactos">CONTACTOS</a></li>
+  
+    <?php if (isset($_SESSION['user_id'])): ?>
+      <li class="nav-item-avatar">
+          <a href="perfil.php" class="nav-avatar-link">
+              <?php if (!empty($foto_header)): ?>
+                  <img src="<?php echo htmlspecialchars($foto_header); ?>" alt="O Meu Perfil" class="nav-avatar-img">
+              <?php else: ?>
+                  <div class="nav-avatar-placeholder">👤</div>
+              <?php endif; ?>
+          </a>
+      </li>
+      <li><a href="logout.php" class="nav-logout">SAIR</a></li>
+    <?php else: ?>
+      <li><a href="login.php" class="btn-yellow">LOGIN</a></li>
+    <?php endif; ?>
+    </ul>
     </nav>
   </header>
 
@@ -41,7 +58,7 @@ $nome_utilizador = $logado ? $_SESSION['nome'] : "";
         <p class="hero-top-text">O MELHOR GINÁSIO DO PORTO</p>
         <h1>TREINA COM<br><span>RAÇA E PAIXÃO!</span></h1>
         <div class="hero-btns">
-          <?php if (!$logado): ?>
+          <?php if (!isset($_SESSION['user_id'])): ?>
             <a href="registo.php" class="btn-yellow">ADERE AGORA</a>
           <?php endif; ?>
           <a href="#sobre" class="btn-outline">SABER MAIS</a>

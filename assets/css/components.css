@@ -1,37 +1,54 @@
-/* BOTÕES */
-.btn-yellow, .btn-outline {
+.btn-yellow {
   font-family: var(--font-heading);
   font-weight: 700;
   text-decoration: none;
   text-transform: uppercase;
   display: inline-block;
-  transition: all 0.3s;
-}
-
-.btn-yellow {
+  text-align: center;
+  white-space: nowrap;
+  width: auto;
+  transition: all 0.3s ease;
   background: var(--color-accent);
   color: var(--color-dark);
   padding: 14px 34px;
   border-radius: 4px;
+  border: none;
 }
 
 .btn-yellow:hover {
   background: var(--color-accent-dark);
 }
 
-.btn-outline {
-  border: 2px solid var(--color-white);
-  color: var(--color-white);
-  padding: 12px 34px;
-  margin-left: 15px;
+.hero-btns .btn-outline {
+  font-family: var(--font-heading) !important;
+  display: inline-block !important;
+  width: auto !important;
+  background-color: transparent !important;
+  color: var(--color-white, #ffffff) !important;
+  border: 2px solid var(--color-white, #ffffff) !important;
+  padding: 12px 34px !important;
+  white-space: nowrap !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  text-align: center !important;
 }
 
-.btn-outline:hover {
-  background: var(--color-white);
-  color: var(--color-dark);
+.hero-btns .btn-outline:hover {
+  background-color: var(--color-white, #ffffff) !important;
+  color: var(--color-primary-dark, #111e47) !important;
 }
 
-/* TÍTULOS COM LINHAS */
+.hero-btns {
+  display: flex;
+  flex-direction: row; 
+  gap: 20px;           
+  align-items: center;
+  margin-top: 25px;    
+}
+
 .titulo-com-linha,
 .titulo-centrado-com-linhas {
   display: flex;

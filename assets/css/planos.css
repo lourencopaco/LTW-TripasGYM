@@ -1,7 +1,3 @@
-/* ==========================================================================
-   PÁGINA DE PLANOS E PREÇOS
-   ========================================================================== */
-
 .planos-container {
   padding: 60px 20px;
   background-color: #f9f9f9;
@@ -50,7 +46,6 @@
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
 }
 
-/* CARTÃO DE DESTAQUE COM O TEU AZUL ESCURO */
 .card-destaque {
   border: 2px solid var(--color-primary, #ffcc00);
   transform: scale(1.05);
@@ -99,7 +94,6 @@
   color: #888;
 }
 
-/* Cor do texto "/mês" no cartão azul para não desaparecer */
 .card-destaque .plan-price span {
   color: #cccccc;
 }
@@ -117,7 +111,6 @@
   font-size: 0.95rem;
 }
 
-/* Linhas separadoras no cartão escuro */
 .card-destaque .plan-features li {
   border-bottom: 1px solid #1b3350;
 }

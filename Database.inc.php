@@ -1,6 +1,5 @@
 <?php
 
-// CONEXÃO À BASE DE DADOS:
 
 define('DB_PATH', __DIR__ . '/gym.db');
 
@@ -15,27 +14,46 @@ function get_db(): PDO {
     return $db;
 }
 
+// ==========================================
+// UTILIZADORES (C.R.U.D COMPLETO)
+// ==========================================
 
-// UTILIZADORES:
+// C - CREATE
+function criar_utilizador(string $username, string $password, string $nome, string $email, string $telemovel, int $id_plano): bool {
+    $hash = password_hash($password, PASSWORD_BCRYPT);
+    
+    // Agora o SQL já inclui o campo telemovel
+    $stmt = get_db()->prepare(
+        'INSERT INTO utilizador (username, password, nome, email, telemovel, id_plano) VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    
+    return $stmt->execute([$username, $hash, $nome, $email, $telemovel, $id_plano]);
+}
 
+// R - READ (Por Username)
 function get_utilizador_by_username(string $username): array|false {
     $stmt = get_db()->prepare('SELECT * FROM utilizador WHERE username = ?');
     $stmt->execute([$username]);
     return $stmt->fetch();
 }
 
+// R - READ (Por ID)
 function get_utilizador_by_id(int $id): array|false {
     $stmt = get_db()->prepare('SELECT * FROM utilizador WHERE id = ?');
     $stmt->execute([$id]);
     return $stmt->fetch();
 }
 
-function criar_utilizador(string $username, string $password, string $nome, string $email, int $id_plano): bool {
-    $hash = password_hash($password, PASSWORD_BCRYPT);
-    $stmt = get_db()->prepare(
-        'INSERT INTO utilizador (username, password, nome, email, id_plano) VALUES (?, ?, ?, ?, ?)'
-    );
-    return $stmt->execute([$username, $hash, $nome, $email, $id_plano]);
+// U - UPDATE
+function atualizar_utilizador(int $id, string $nome, string $email, ?string $foto): bool {
+    $stmt = get_db()->prepare('UPDATE utilizador SET nome = ?, email = ?, foto = ? WHERE id = ?');
+    return $stmt->execute([$nome, $email, $foto, $id]);
+}
+
+// D - DELETE
+function apagar_utilizador(int $id): bool {
+    $stmt = get_db()->prepare('DELETE FROM utilizador WHERE id = ?');
+    return $stmt->execute([$id]);
 }
 
 function verificar_login(string $username, string $password): array|false {
@@ -46,8 +64,9 @@ function verificar_login(string $username, string $password): array|false {
     return false;
 }
 
-
+// ==========================================
 // MODALIDADES:
+// ==========================================
 
 function get_modalidades(): array {
     return get_db()->query('SELECT * FROM modalidade ORDER BY nome')->fetchAll();
@@ -59,8 +78,9 @@ function get_modalidade_by_id(int $id): array|false {
     return $stmt->fetch();
 }
 
-
+// ==========================================
 // AULAS:
+// ==========================================
 
 function get_aulas(): array {
     return get_db()->query('
@@ -91,7 +111,9 @@ function contar_inscritos(int $id_aula): int {
     return (int) $stmt->fetchColumn();
 }
 
+// ==========================================
 // INSCRIÇÕES:
+// ==========================================
 
 function get_inscricoes_utilizador(int $id_utilizador): array {
     $stmt = get_db()->prepare('
@@ -107,12 +129,11 @@ function get_inscricoes_utilizador(int $id_utilizador): array {
 }
 
 function inscrever_em_aula(int $id_utilizador, int $id_aula): bool {
-    // Verificar se há vagas
     $stmt = get_db()->prepare('SELECT capacidade_max FROM aula WHERE id = ?');
     $stmt->execute([$id_aula]);
     $aula = $stmt->fetch();
     if (!$aula || contar_inscritos($id_aula) >= $aula['capacidade_max']) {
-        return false; // sem vagas
+        return false;
     }
     $stmt = get_db()->prepare('INSERT OR IGNORE INTO inscricao (id_utilizador, id_aula) VALUES (?, ?)');
     return $stmt->execute([$id_utilizador, $id_aula]);
@@ -123,8 +144,9 @@ function cancelar_inscricao(int $id_utilizador, int $id_aula): bool {
     return $stmt->execute([$id_utilizador, $id_aula]);
 }
 
-
+// ==========================================
 // PLANOS:
+// ==========================================
 
 function get_planos(): array {
     return get_db()->query('SELECT * FROM plano ORDER BY preco_mensal')->fetchAll();

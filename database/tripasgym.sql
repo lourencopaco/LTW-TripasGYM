@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS utilizadores (
     password VARCHAR(255) NOT NULL,
     id_plano INT, 
     nivel INT DEFAULT 0, 
+    foto TEXT,
     data_registo TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_plano) REFERENCES planos(id) ON DELETE SET NULL
 );
