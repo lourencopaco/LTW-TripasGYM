@@ -39,13 +39,23 @@ function criar_utilizador(string $username, string $password, string $nome, stri
 }
 
 function verificar_login(string $username, string $password): array|false {
-    $user = get_utilizador_by_username($username);
+    $db = get_db();
+    
+    $stmt = $db->prepare('SELECT * FROM utilizador WHERE username = ?');
+    $stmt->execute([$username]);
+    $user = $stmt->fetch();
+    
+    if (!$user) {
+        $stmt = $db->prepare('SELECT *, "instrutor" as tipo FROM instrutor WHERE username = ?');
+        $stmt->execute([$username]);
+        $user = $stmt->fetch();
+    }
+
     if ($user && password_verify($password, $user['password'])) {
         return $user;
     }
     return false;
 }
-
 
 // MODALIDADES:
 

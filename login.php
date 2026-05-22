@@ -10,10 +10,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $user = verificar_login($username, $password);
 
-    if ($user) {
+if ($user) {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['nome'] = $user['nome'];
-        header("Location: index.php"); 
+        $_SESSION['tipo'] = $user['tipo']; // Guarda se é socio, admin ou instrutor
+        
+        if ($user['tipo'] === 'instrutor') {
+            header("Location: dashboard_instrutor.php"); // Vai para o dashboard
+        } else {
+            header("Location: index.php"); // Sócios vão para o início
+        }
         exit;
     } else {
         $erro = "Utilizador ou senha incorretos.";
