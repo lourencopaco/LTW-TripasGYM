@@ -15,7 +15,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user_id) {
     if (isset($_POST['inscrever'])) {
         $id_aula = (int)$_POST['id_aula'];
         
-        // Verifica se é Sócio com plano ativo
         if ($id_plano > 0) {
             if (inscrever_em_aula($user_id, $id_aula)) {
                 $mensagem = "Inscrição confirmada com sucesso!";
@@ -38,10 +37,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user_id) {
 // ==========================================
 // BUSCAR DADOS À BASE DE DADOS
 // ==========================================
-$aulas = get_aulas(); // Vai buscar todas as aulas configuradas
+$aulas = get_aulas(); 
 $minhas_inscricoes = [];
 
-// Se estiver logado, vamos ver em que aulas ele já está inscrito
 if ($user_id) {
     $inscricoes = get_inscricoes_utilizador($user_id);
     foreach ($inscricoes as $insc) {
@@ -49,7 +47,6 @@ if ($user_id) {
     }
 }
 
-// Buscar a foto de perfil do utilizador para o Header (caso esteja logado)
 $foto_header = "";
 if ($user_id) {
     $dados_header = get_utilizador_by_id($user_id);
@@ -58,7 +55,6 @@ if ($user_id) {
     }
 }
 
-// 🌟 DADOS DINÂMICOS: Buscar a lista completa de todas as modalidades
 $modalidades_todas = [];
 try {
     $modalidades_todas = get_modalidades();
@@ -70,23 +66,10 @@ try {
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aulas e Horários — TripasGYM</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/layout.css">
-  <style>
-      /* Estilos rápidos para a grelha de horários das aulas */
-      .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 30px; }
-      .aula-card { background: #f8f9fa; border-radius: 8px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; border: 1px solid #eaeaea; }
-      .aula-card h3 { color: #111e47; margin-top: 0; font-size: 22px; text-transform: uppercase; }
-      .aula-info { margin: 10px 0; color: #555; font-size: 15px; }
-      .aula-info strong { color: #333; }
-      .vagas-info { display: inline-block; background: #eee; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-bottom: 15px; }
-      .vagas-cheio { background: #ffebeb; color: #d9534f; }
-      .vagas-livres { background: #e8f5e9; color: #5cb85c; }
-      .alert-box { padding: 15px; text-align: center; border-radius: 5px; font-weight: bold; margin-bottom: 20px; }
-      .alert-box.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-      .alert-box.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-  </style>
 </head>
 <body>
 
@@ -95,11 +78,13 @@ try {
       <a href="index.php" class="logo">
         <span class="logo-icon">🏋️</span>TRIPAS<span>GYM</span>
       </a>
+      
+      <div class="menu-toggle">⋮</div>
+
       <ul>
         <li><a href="index.php#sobre">SOBRE NÓS</a></li>
         <li><a href="classes.php" class="nav-active">AULAS</a></li>
         <li><a href="planos.php">PLANOS</a></li>
-        <li><a href="index.php#instalacoes">INSTALAÇÕES</a></li>
         <li><a href="index.php#horarios">HORÁRIOS</a></li>
         <li><a href="index.php#contactos">CONTACTOS</a></li>
     
@@ -126,11 +111,12 @@ try {
     <?php if ($mensagem): ?><div class="alert-box success"><?= htmlspecialchars($mensagem) ?></div><?php endif; ?>
     <?php if ($erro): ?><div class="alert-box error"><?= htmlspecialchars($erro) ?></div><?php endif; ?>
 
-    <div class="titulo-centrado-com-linhas" style="margin-top: 20px;">
+    <div class="titulo-centrado-com-linhas mt-20">
       <div class="linha-decorativa"></div>
-      <h1 class="main-page-title" style="margin: 0;">MODALIDADES</h1>
+      <h1 class="main-page-title m-0">MODALIDADES</h1>
       <div class="linha-decorativa"></div>
     </div>
+    
     <div class="classes-grid">
       <?php if (empty($modalidades_todas)): ?>
         <div class="class-card"><h3>CYCLING</h3><img src="assets/images/classes/cycling.png" alt="Cycling"></div>
@@ -148,19 +134,18 @@ try {
       <?php endif; ?>
     </div>
 
-    <div class="titulo-centrado-com-linhas" style="margin-top: 60px;">
+    <div class="titulo-centrado-com-linhas mt-60">
       <div class="linha-decorativa"></div>
-      <h2 class="main-page-title" style="margin: 0; font-size: 28px;">PRÓXIMAS AULAS</h2>
+      <h2 class="main-page-title m-0 fs-28">PRÓXIMAS AULAS</h2>
       <div class="linha-decorativa"></div>
     </div>
     
     <div class="schedule-grid">
         <?php if (empty($aulas)): ?>
-            <p style="text-align: center; width: 100%; color: #777;">De momento, não existem aulas agendadas.</p>
+            <p class="text-center-muted">De momento, não existem aulas agendadas.</p>
         <?php else: ?>
             <?php foreach ($aulas as $aula): ?>
                 <?php 
-                    // Calcular vagas
                     $inscritos = contar_inscritos($aula['id']);
                     $capacidade = $aula['capacidade_max'];
                     $vagas_restantes = $capacidade - $inscritos;
@@ -180,23 +165,23 @@ try {
                     <br>
 
                     <?php if (!$user_id): ?>
-                        <a href="login.php" class="btn-outline" style="background:#111e47; border:none; padding:10px 20px; font-size:13px;">Login para Marcar</a>
+                        <a href="login.php" class="btn-dark btn-small-inline">Login para Marcar</a>
                     
                     <?php elseif ($id_plano == 0 || $id_plano == null): ?>
-                        <a href="planos.php" class="btn-yellow" style="padding:10px 20px; font-size:13px;">Aderir a um Plano</a>
+                        <a href="planos.php" class="btn-yellow btn-small-inline">Aderir a um Plano</a>
                     
                     <?php else: ?>
                         <?php if ($ja_inscrito): ?>
                             <form method="POST">
                                 <input type="hidden" name="id_aula" value="<?= $aula['id'] ?>">
-                                <button type="submit" name="cancelar" class="btn-danger" style="padding:10px 20px; font-size:13px; width: 100%;">Cancelar Inscrição</button>
+                                <button type="submit" name="cancelar" class="btn-danger btn-small-full">Cancelar Inscrição</button>
                             </form>
                         <?php elseif ($is_cheio): ?>
-                            <button disabled class="btn-outline" style="background:#ccc; color:#666; border:none; padding:10px 20px; font-size:13px; cursor:not-allowed;">Lotação Esgotada</button>
+                            <button disabled class="btn-disabled btn-small-full">Lotação Esgotada</button>
                         <?php else: ?>
                             <form method="POST">
                                 <input type="hidden" name="id_aula" value="<?= $aula['id'] ?>">
-                                <button type="submit" name="inscrever" class="btn-yellow" style="padding:10px 20px; font-size:13px; width: 100%;">Inscrever na Aula</button>
+                                <button type="submit" name="inscrever" class="btn-yellow btn-small-full">Inscrever na Aula</button>
                             </form>
                         <?php endif; ?>
                     <?php endif; ?>
@@ -240,5 +225,17 @@ try {
     </div>
   </footer>
 
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const menuToggle = document.querySelector('.menu-toggle');
+        const menuLista = document.querySelector('nav ul');
+
+        if (menuToggle && menuLista) {
+            menuToggle.addEventListener('click', function() {
+                menuLista.classList.toggle('menu-aberto');
+            });
+        }
+    });
+  </script>
 </body>
 </html>

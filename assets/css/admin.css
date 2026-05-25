@@ -207,3 +207,80 @@
 .admin-table tr:hover {
     background-color: #fdfdfd;
 }
+
+/* =========================================
+   RESPONSIVIDADE: MOBILE & TABLETS (ADMIN)
+   ========================================= */
+@media (max-width: 850px) {
+    /* Passa o layout para empilhar de cima para baixo */
+    .admin-container {
+        flex-direction: column !important;
+    }
+
+    /* O MENU LATERAL (SIDEBAR) PASSA PARA O TOPO */
+    .admin-sidebar {
+        position: relative !important;   /* Deixa de estar colado à esquerda */
+        width: 100% !important;          /* Ocupa o ecrã todo na largura */
+        height: auto !important;         /* CRÍTICO: Tira a altura de 100vh que estava a empurrar o resto! */
+        min-height: auto !important;
+        padding: 20px 10px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* A ÁREA PRINCIPAL PERDE A MARGEM INVISÍVEL */
+    .admin-main {
+        margin-left: 0 !important;       /* CRÍTICO: Remove o empurrão de 260px! */
+        padding: 15px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Botões do Menu Transformados em "Pílulas" */
+    .sidebar-nav {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        justify-content: center !important;
+        margin-top: 15px !important;
+        padding: 0 !important;
+    }
+
+    .nav-item {
+        margin-bottom: 0 !important;
+        padding: 10px 15px !important;
+        font-size: 13px !important;
+        border-radius: 20px !important;
+        text-align: center !important;
+        flex: 1 1 auto !important;
+    }
+
+    .sidebar-divider {
+        width: 100% !important;
+        margin: 10px 0 !important;
+    }
+
+    /* Os formulários de criação empilham em telemóvel */
+    form[style*="display: flex"] {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+
+    form button {
+        width: 100% !important;
+        margin-top: 10px !important;
+    }
+
+    /* TABELAS com Scroll Horizontal */
+    .table-responsive {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important; 
+        border: 1px solid #eaeaea !important;
+        border-radius: 8px !important;
+    }
+    
+    .admin-table {
+        min-width: 700px !important; 
+    }
+}

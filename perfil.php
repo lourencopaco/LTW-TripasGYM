@@ -90,9 +90,11 @@ $nome_utilizador = $_SESSION['nome'];
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>O Meu Perfil — TripasGYM</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/perfil.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
 </head>
 <body>
 
@@ -101,11 +103,11 @@ $nome_utilizador = $_SESSION['nome'];
       <a href="index.php" class="logo">
         <span class="logo-icon">🏋️</span>TRIPAS<span>GYM</span>
       </a>
+      <div class="menu-toggle">⋮</div>
       <ul>
         <li><a href="index.php#sobre">SOBRE NÓS</a></li>
         <li><a href="classes.php">AULAS</a></li>
         <li><a href="planos.php">PLANOS</a></li>
-        <li><a href="index.php#instalacoes">INSTALAÇÕES</a></li>
         <li><a href="index.php#horarios">HORÁRIOS</a></li>
         <li><a href="index.php#contactos">CONTACTOS</a></li>
         <li><a href="perfil.php" class="nav-user-greeting">OLÁ, <?php echo htmlspecialchars($nome_utilizador); ?></a></li>
@@ -202,6 +204,17 @@ $nome_utilizador = $_SESSION['nome'];
       </div>
     </div>
   </footer>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const menuToggle = document.querySelector('.menu-toggle');
+        const menuLista = document.querySelector('nav ul');
 
+        if (menuToggle && menuLista) {
+            menuToggle.addEventListener('click', function() {
+                menuLista.classList.toggle('menu-aberto');
+            });
+        }
+    });
+  </script>
 </body>
 </html>

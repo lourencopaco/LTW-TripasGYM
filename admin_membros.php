@@ -29,6 +29,7 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
 <html lang="pt">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerir Membros — TripasGYM Admin</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/admin.css">
