@@ -10,6 +10,15 @@ if (isset($_SESSION['user_id'])) {
         $foto_header = $dados_header['foto'];
     }
 }
+
+// 🌟 DADOS DINÂMICOS: Buscar as modalidades destacadas para a Homepage
+$modalidades_destaque = [];
+try {
+    $modalidades_destaque = get_db()->query('SELECT * FROM modalidade WHERE destaque = 1 ORDER BY nome LIMIT 3')->fetchAll();
+} catch (Exception $e) {
+    // Salvaguarda caso a tabela ainda não tenha as colunas novas
+    $modalidades_destaque = [];
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -110,18 +119,27 @@ if (isset($_SESSION['user_id'])) {
         <div class="linha-decorativa"></div>
       </div>
       <div class="preview-grid">
-        <div class="preview-card">
-          <img src="assets/images/classes/HIIT.png" alt="HIIT">
-          <div class="tag-aula">HIIT</div>
-        </div>
-        <div class="preview-card">
-          <img src="assets/images/classes/cycling.png" alt="Ciclismo">
-          <div class="tag-aula">CYCLING</div>
-        </div>
-        <div class="preview-card">
-          <img src="assets/images/classes/pilates.png" alt="Pilates">
-          <div class="tag-aula">PILATES</div>
-        </div>
+        <?php if (empty($modalidades_destaque)): ?>
+          <div class="preview-card">
+            <img src="assets/images/classes/HIIT.png" alt="HIIT">
+            <div class="tag-aula">HIIT</div>
+          </div>
+          <div class="preview-card">
+            <img src="assets/images/classes/cycling.png" alt="Ciclismo">
+            <div class="tag-aula">CYCLING</div>
+          </div>
+          <div class="preview-card">
+            <img src="assets/images/classes/pilates.png" alt="Pilates">
+            <div class="tag-aula">PILATES</div>
+          </div>
+        <?php else: ?>
+          <?php foreach ($modalidades_destaque as $mod): ?>
+            <div class="preview-card">
+              <img src="<?php echo htmlspecialchars($mod['imagem'] ?? 'assets/images/classes/default.png'); ?>" alt="<?php echo htmlspecialchars($mod['nome']); ?>">
+              <div class="tag-aula"><?php echo htmlspecialchars($mod['nome']); ?></div>
+            </div>
+          <?php endforeach; ?>
+        <?php endif; ?>
       </div>
     </section>
 

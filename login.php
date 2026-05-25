@@ -13,7 +13,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($user) {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['nome'] = $user['nome'];
-        header("Location: index.php"); 
+        
+        // GUARDA O STATUS DE ADMIN NA SESSÃO (0 para sócio, 1 para admin)
+        $_SESSION['is_admin'] = (int)($user['is_admin'] ?? 0); 
+        $_SESSION['id_plano'] = $user['id_plano'] ?? null;
+
+        // REDIRECIONAMENTO INTELIGENTE
+        if ($_SESSION['is_admin'] === 1) {
+            header("Location: admin.php"); // Se for admin, vai para o backstage
+        } else {
+            header("Location: index.php"); // Se for cliente, vai para o site normal
+        }
         exit;
     } else {
         $erro = "Utilizador ou senha incorretos.";

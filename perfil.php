@@ -24,7 +24,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
     if (empty($novo_nome) || empty($novo_email)) {
         $erro = "Por favor, preenche o nome e o e-mail.";
     } else {
-        // Lógica de Upload de Foto (mantida igual, pois lida com ficheiros locais, não BD)
         if (isset($_FILES['foto']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
             $pasta_destino = 'uploads/perfis/';
             if (!is_dir($pasta_destino)) {
@@ -50,7 +49,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
 
         if (empty($erro)) {
             try {
-                // AGORA USAMOS A FUNÇÃO LIMPA!
                 atualizar_utilizador($user_id, $novo_nome, $novo_email, $caminho_foto);
                 $sucesso = "Perfil atualizado com sucesso!";
                 $_SESSION['nome'] = $novo_nome; 
@@ -66,7 +64,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
 // ==========================================
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_apagar'])) {
     try {
-        // AGORA USAMOS A FUNÇÃO LIMPA!
         apagar_utilizador($user_id);
         session_destroy();
         header("Location: index.php");
@@ -123,6 +120,13 @@ $nome_utilizador = $_SESSION['nome'];
         <h2>O Meu Perfil</h2>
         <p class="perfil-desc">Gere os teus dados de associado aqui.</p>
 
+        <?php if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === 1): ?>
+            <div style="background-color: #fff9e6; border: 2px dashed #ffcc00; padding: 25px; border-radius: 8px; text-align: center; margin-bottom: 30px;">
+                <h3 style="margin: 0 0 10px 0; color: #111e47; font-size: 20px;">👑 Modo Administrador Ativo</h3>
+                <p style="margin: 0 0 20px 0; color: #555; font-size: 14px;">Acede ao backstage do ginásio para gerir sócios, aulas e muito mais.</p>
+                <a href="admin.php" class="btn-yellow" style="text-decoration: none;">⚙️ ENTRAR NO PAINEL ADMIN</a>
+            </div>
+        <?php endif; ?>
         <?php if (!empty($erro)): ?>
             <div class="alert alert-danger"><?php echo htmlspecialchars($erro); ?></div>
         <?php endif; ?>

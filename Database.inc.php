@@ -78,6 +78,24 @@ function get_modalidade_by_id(int $id): array|false {
     return $stmt->fetch();
 }
 
+function criar_modalidade(string $nome, string $imagem, int $destaque): bool {
+    $stmt = get_db()->prepare('INSERT INTO modalidade (nome, imagem, destaque) VALUES (?, ?, ?)');
+    return $stmt->execute([$nome, $imagem, $destaque]);
+}
+
+// Aproveita e adiciona também esta função nova, que vai ser usada na Homepage:
+function get_modalidades_destaque(): array {
+    return get_db()->query('SELECT * FROM modalidade WHERE destaque = 1 ORDER BY nome LIMIT 3')->fetchAll();
+}
+
+function apagar_modalidade(int $id): bool {
+    // Nota: Como usas PRAGMA foreign_keys = ON, se tentares apagar uma modalidade
+    // que já está associada a uma aula ativa, o SQLite vai bloquear automaticamente
+    // para proteger a integridade dos dados!
+    $stmt = get_db()->prepare('DELETE FROM modalidade WHERE id = ?');
+    return $stmt->execute([$id]);
+}
+
 // ==========================================
 // AULAS:
 // ==========================================
