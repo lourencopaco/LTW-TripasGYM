@@ -1,9 +1,11 @@
+@import url('perfil.css');
 @import url('base.css');
 @import url('layout.css');
 @import url('components.css');
 @import url('home.css');
 @import url('login.css');
 @import url('responsive.css');
+@import url('planos.css');
 
 .logo .logo-icon {
   font-size: 50px;
