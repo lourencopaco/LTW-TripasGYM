@@ -1,0 +1,181 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== 1) {
+    header("Location: login.php");
+    exit;
+}
+
+require_once 'Database.inc.php';
+$db = get_db();
+$mensagem = "";
+
+// 1. LÓGICA PARA APAGAR AULA
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_apagar_aula'])) {
+    $id_aula = (int)$_POST['id_aula'];
+    try {
+        // Primeiro, apaga as inscrições dessa aula para não dar erro de "foreign key"
+        $db->prepare('DELETE FROM inscricao WHERE id_aula = ?')->execute([$id_aula]);
+        $db->prepare('DELETE FROM aula WHERE id = ?')->execute([$id_aula]);
+        $mensagem = "Aula apagada com sucesso!";
+    } catch (Exception $e) {
+        $mensagem = "Erro ao apagar a aula.";
+    }
+}
+
+// 2. LÓGICA PARA CRIAR NOVA AULA
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_criar_aula'])) {
+    $id_mod = (int)$_POST['modalidade'];
+    $dia = $_POST['dia'];
+    $hora = $_POST['hora'];
+    $cap = (int)$_POST['capacidade'];
+
+    try {
+        $stmt = $db->prepare('INSERT INTO aula (id_modalidade, dia_semana, hora_inicio, capacidade_max) VALUES (?, ?, ?, ?)');
+        $stmt->execute([$id_mod, $dia, $hora, $cap]);
+        $mensagem = "Nova aula adicionada ao calendário!";
+    } catch (Exception $e) {
+        $mensagem = "Erro ao criar a aula. Verifica os dados.";
+    }
+}
+
+// 3. BUSCAR DADOS PARA EXIBIR
+$aulas = get_aulas(); // Usa a tua função pronta!
+$modalidades = get_modalidades(); // Para preencher a caixa de opções do formulário
+
+// Utilitário rápido para formatar dias da semana (caso queiras exibir de forma bonita)
+$dias_semana = [
+    'Segunda' => 'Segunda-feira',
+    'Terca' => 'Terça-feira',
+    'Quarta' => 'Quarta-feira',
+    'Quinta' => 'Quinta-feira',
+    'Sexta' => 'Sexta-feira',
+    'Sabado' => 'Sábado'
+];
+?>
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerir Aulas — TripasGYM Admin</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/admin.css">
+    <link rel="stylesheet" href="assets/css/admin_aulas.css"> </head>
+<body class="admin-body">
+
+    <div class="admin-container">
+        
+        <aside class="admin-sidebar">
+            <div class="sidebar-logo">🏋️ TRIPAS<span>GYM</span> <small class="badge-admin">ADMIN</small></div>
+            <nav class="sidebar-nav">
+                <a href="admin.php" class="nav-item">📊 Visão Geral</a>
+                <a href="admin_membros.php" class="nav-item">👥 Gerir Utilizadores</a>
+                <a href="admin_aulas.php" class="nav-item active">📅 Aulas e Horários</a>
+                <a href="admin_modalidades.php" class="nav-item">🏷️ Gerir Modalidades</a>
+                <a href="admin_planos.php" class="nav-item">💳 Planos de Inscrição</a>
+                <hr class="sidebar-divider">
+                <a href="index.php" class="nav-item view-site">🌐 Ver Site Público</a>
+                <a href="logout.php" class="nav-item logout">🚪 Sair</a>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="welcome-text"><strong>Gestão de Calendário de Aulas</strong></div>
+            </header>
+
+            <?php if ($mensagem): ?>
+                <div class="alert-success-aula">
+                    <?php echo htmlspecialchars($mensagem); ?>
+                </div>
+            <?php endif; ?>
+
+            <section class="admin-content-box box-create-aula">
+                <div class="box-header">
+                    <h2>Agendar Nova Aula</h2>
+                </div>
+                <form method="POST" class="form-criar-aula">
+                    <div>
+                        <label class="form-label-aula">Modalidade:</label>
+                        <select name="modalidade" required class="input-aula w-modalidade">
+                            <option value="">(Escolher)</option>
+                            <?php foreach ($modalidades as $mod): ?>
+                                <option value="<?php echo $mod['id']; ?>"><?php echo htmlspecialchars($mod['nome']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-aula">Dia da Semana:</label>
+                        <select name="dia" required class="input-aula w-dia">
+                            <option value="Segunda">Segunda-feira</option>
+                            <option value="Terca">Terça-feira</option>
+                            <option value="Quarta">Quarta-feira</option>
+                            <option value="Quinta">Quinta-feira</option>
+                            <option value="Sexta">Sexta-feira</option>
+                            <option value="Sabado">Sábado</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-aula">Hora (Ex: 18:00):</label>
+                        <input type="time" name="hora" required class="input-time-aula">
+                    </div>
+                    <div>
+                        <label class="form-label-aula">Lotação Max:</label>
+                        <input type="number" name="capacidade" min="1" value="20" required class="input-aula w-capacidade">
+                    </div>
+                    <div>
+                        <button type="submit" name="btn_criar_aula" class="btn-add-aula">+ CRIAR AULA</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="admin-content-box">
+                <div class="box-header">
+                    <h2>Aulas Agendadas</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Modalidade</th>
+                                <th>Dia</th>
+                                <th>Hora</th>
+                                <th>Lotação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (empty($aulas)): ?>
+                                <tr><td colspan="5" class="text-center">Não existem aulas criadas.</td></tr>
+                            <?php else: ?>
+                                <?php foreach ($aulas as $aula): ?>
+                                    <?php 
+                                        $vagas_ocupadas = contar_inscritos($aula['id']); 
+                                    ?>
+                                    <tr>
+                                        <td><strong><?php echo htmlspecialchars($aula['modalidade']); ?></strong></td>
+                                        <td><?php echo htmlspecialchars($aula['dia_semana']); ?></td>
+                                        <td><?php echo htmlspecialchars($aula['hora_inicio']); ?></td>
+                                        <td>
+                                            <span class="badge-vagas">
+                                                <?php echo $vagas_ocupadas; ?> / <?php echo $aula['capacidade_max']; ?>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <form method="POST" onsubmit="return confirm('Apagar esta aula? As inscrições feitas serão perdidas.');">
+                                                <input type="hidden" name="id_aula" value="<?php echo $aula['id']; ?>">
+                                                <button type="submit" name="btn_apagar_aula" class="btn-delete-aula">Apagar</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

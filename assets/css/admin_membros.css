@@ -1,0 +1,57 @@
+/* ==============================================================================
+   ESTILOS EXCLUSIVOS PARA A GESTÃO DE MEMBROS (PAINEL ADMIN)
+   ============================================================================== */
+
+/* Mensagem de sucesso ao apagar/atualizar utilizador */
+.alert-success-membro {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    border: 1px solid #c3e6cb;
+    font-weight: bold;
+}
+
+/* Texto secundário do @username */
+.username-small {
+    color: #888;
+}
+
+/* Badge de Estatuto: Sócio */
+.badge-socio {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+/* Badge de Estatuto: Membro (Sem plano) */
+.badge-membro {
+    background-color: #e2e3e5;
+    color: #383d41;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+/* Botão vermelho de Apagar Utilizador */
+.btn-delete-membro {
+    background-color: #d9534f;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+}
+
+.btn-delete-membro:hover {
+    background-color: #c9302c;
+}

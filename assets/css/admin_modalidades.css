@@ -1,0 +1,135 @@
+/* ==============================================================================
+   ESTILOS EXCLUSIVOS PARA A GESTÃO DE MODALIDADES (PAINEL ADMIN)
+   ============================================================================== */
+
+/* Alerta de Sucesso */
+.alert-success-modalidade {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    border: 1px solid #c3e6cb;
+}
+
+/* Alerta de Erro */
+.alert-error-modalidade {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    border: 1px solid #f5c6cb;
+}
+
+/* Caixa de Criação de Modalidade (Destaque Azul/Cinza) */
+.box-create-modalidade {
+    margin-bottom: 30px;
+    background-color: #f1f3f9;
+    border: 1px solid #111e47;
+}
+
+/* Formulário estruturado em linha flexível */
+.form-criar-modalidade {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.form-group-grow {
+    flex-grow: 1;
+}
+
+/* Rótulos (Labels) */
+.form-label-modalidade {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.form-label-clickable {
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Inputs de Texto e Ficheiro */
+.input-text-modalidade {
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.input-file-modalidade {
+    padding: 7px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    background-color: white;
+    box-sizing: border-box;
+}
+
+/* Contentor do Checkbox de destaque */
+.checkbox-container-modalidade {
+    background-color: white;
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+/* Botão principal de Adicionar */
+.btn-add-modalidade {
+    background-color: #111e47;
+    color: white;
+    border: none;
+    padding: 11px 25px;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-add-modalidade:hover {
+    background-color: #1a2c6b;
+}
+
+/* Botão de remoção (Vermelho) */
+.btn-delete-modalidade {
+    background-color: #d9534f;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+}
+
+.btn-delete-modalidade:hover {
+    background-color: #c9302c;
+}
+
+/* Miniatura da Imagem da modalidade na tabela */
+.img-thumbnail-modalidade {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 5px;
+    display: block;
+}
+
+/* Badges indicativos de Destaque */
+.badge-destaque-sim {
+    background-color: #ffcc00;
+    color: #111e47;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.badge-destaque-nao {
+    color: #aaa;
+}

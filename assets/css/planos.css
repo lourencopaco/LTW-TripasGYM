@@ -1,7 +1,15 @@
+/* =========================================
+   CORREÇÃO GLOBAL DE FLUXO (ANTI-SOBREPOSIÇÃO)
+   ========================================= */
+body {
+  height: auto !important; /* Liberta o body para crescer além do ecrã no telemóvel */
+}
+
 .planos-container {
   padding: 60px 20px;
   background-color: #f9f9f9;
   min-height: calc(100vh - 90px);
+  display: block; /* Garante que o container se comporta como bloco puro */
 }
 
 .planos-header {
@@ -11,7 +19,7 @@
 
 .planos-header h2 {
   font-size: 2.5rem;
-  color: #111;
+  color: var(--color-primary-dark, #111e47);
   text-transform: uppercase;
   margin-bottom: 10px;
 }
@@ -21,11 +29,14 @@
   font-size: 1.1rem;
 }
 
+/* =========================================
+   GRELHA DE CARTÕES (DESKTOP)
+   ========================================= */
 .pricing-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 30px;
-  align-items: center; 
+  align-items: stretch;
   max-width: 1100px;
   margin: 0 auto;
 }
@@ -38,24 +49,35 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   position: relative;
-  border: 1px solid #eee;
+  display: flex;
+  flex-direction: column;
 }
 
 .plan-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+  transform: translateY(-10px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+}
+
+/* Estado do plano atual do utilizador */
+.card-ativo {
+  border: 2px dashed #28a745;
+  box-shadow: 0 10px 25px rgba(40, 167, 69, 0.1);
 }
 
 .card-destaque {
-  border: 2px solid var(--color-primary, #ffcc00);
+  border: 2px solid var(--color-accent, #ffcc00);
   transform: scale(1.05);
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
-  background-color: var(--color-primary-dark);  /* Azul escuro aplicado aqui */
-  color: #ffffff;
+  box-shadow: 0 10px 25px rgba(255, 204, 0, 0.2);
+  z-index: 2;
+}
+
+.card-destaque.card-ativo {
+  border: 2px solid var(--color-accent, #ffcc00);
+  box-shadow: 0 0 0 3px #28a745, 0 10px 25px rgba(255, 204, 0, 0.2);
 }
 
 .card-destaque:hover {
-  transform: scale(1.05) translateY(-5px);
+  transform: scale(1.05) translateY(-10px);
 }
 
 .badge {
@@ -63,13 +85,14 @@
   top: -15px;
   left: 50%;
   transform: translateX(-50%);
-  background-color: var(--color-primary, #ffcc00);
+  background-color: var(--color-accent, #ffcc00);
   color: #111;
   padding: 5px 15px;
   font-weight: bold;
   font-size: 0.8rem;
   border-radius: 20px;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .plan-title {
@@ -79,13 +102,14 @@
 }
 
 .card-destaque .plan-title {
-  color: #ffffff;
+  color: var(--color-primary-dark, #111e47);
 }
 
 .plan-price {
   font-size: 3rem;
   font-weight: 800;
   margin-bottom: 30px;
+  color: var(--color-primary-dark, #111e47);
 }
 
 .plan-price span {
@@ -94,56 +118,123 @@
   color: #888;
 }
 
-.card-destaque .plan-price span {
-  color: #cccccc;
-}
-
 .plan-features {
   list-style: none;
   padding: 0;
   margin: 0 0 30px 0;
   text-align: left;
+  flex-grow: 1;
 }
 
 .plan-features li {
-  padding: 12px 0;
+  padding: 10px 0;
   border-bottom: 1px solid #eee;
-  font-size: 0.95rem;
+  font-size: 14px;
 }
 
-.card-destaque .plan-features li {
-  border-bottom: 1px solid #1b3350;
+.plan-features li::before {
+  content: '✅';
+  margin-right: 10px;
 }
 
-.btn-outline {
-  display: inline-block;
+/* =========================================
+   BOTÕES E COMPONENTES DE AÇÃO
+   ========================================= */
+.acoes-plano {
+  margin-top: auto;
+}
+
+.btn-full {
   width: 100%;
-  padding: 12px;
-  border: 2px solid #111;
-  color: #111;
-  text-decoration: none;
-  font-weight: bold;
-  border-radius: 4px;
-  transition: all 0.3s ease;
+  display: block;
   box-sizing: border-box;
+  padding: 12px;
+  font-size: 15px;
+  text-transform: uppercase;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.btn-outline:hover {
-  background-color: #111;
+.text-center {
+  text-align: center;
+}
+
+.status-atual {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 10px;
+  font-weight: bold;
+  font-size: 14px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  border: 1px solid #c3e6cb;
+}
+
+.btn-cancelar {
+  background-color: #dc3545;
   color: #ffffff;
 }
 
+.btn-cancelar:hover {
+  background-color: #bd2130;
+}
+
+/* Mensagens de feedback */
+.msg-box {
+  padding: 15px;
+  border-radius: 5px;
+  font-weight: bold;
+  max-width: 600px;
+  margin: 0 auto 30px auto;
+  text-align: center;
+}
+
+.msg-sucesso { 
+  background-color: #d4edda; 
+  color: #155724; 
+  border: 1px solid #c3e6cb; 
+}
+
+.msg-erro { 
+  background-color: #f8d7da; 
+  color: #721c24; 
+  border: 1px solid #f5c6cb; 
+}
+
+/* =========================================
+   RESPONSIVIDADE COMPLETA (TELEMÓVEL)
+   ========================================= */
 @media (max-width: 900px) {
+  .planos-container {
+    padding: 30px 10px 80px 10px; /* Margem extra no fundo para isolar do footer */
+  }
+
   .pricing-grid {
-    grid-template-columns: 1fr;
-    gap: 40px;
+    grid-template-columns: 1fr; /* Desenha um plano por linha */
+    gap: 35px;
+    padding: 0 10px;
   }
-  
+
+  .plan-card {
+    padding: 30px 20px;
+  }
+
+  /* Desativa os efeitos de aumento 3D para não quebrar o alinhamento vertical */
   .card-destaque {
-    transform: scale(1);
+    transform: scale(1) !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  }
+
+  .card-destaque:hover {
+    transform: translateY(-5px) !important;
   }
   
-  .card-destaque:hover {
+  .plan-card:hover {
     transform: translateY(-5px);
   }
 }

@@ -11,10 +11,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user = verificar_login($username, $password);
 
     if ($user) {
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['nome'] = $user['nome'];
-        $_SESSION['nivel'] = $user['nivel'];
-        header("Location: index.php"); 
+    // Identidade básica
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['nome'] = $user['nome'];
+
+    // Nível: 0 = socio, 1 = admin, 2 = instrutor
+    $_SESSION['nivel'] = isset($user['nivel']) ? (int)$user['nivel'] : 0;
+
+    // Compatibilidade: guardar id_plano se existir
+    $_SESSION['id_plano'] = $user['id_plano'] ?? null;
+
+    // is_admin derivado de nivel (mantém compatibilidade com outras partes do código)
+    $_SESSION['is_admin'] = ($_SESSION['nivel'] === 1) ? 1 : 0;
+
+    // Redirecionamento: admins vão para o painel, os restantes para a homepage
+    if ($_SESSION['is_admin'] === 1) {
+      header("Location: admin.php");
+    } else {
+      header("Location: index.php");
+    }
         exit;
     } else {
         $erro = "Utilizador ou senha incorretos.";

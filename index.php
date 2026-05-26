@@ -10,11 +10,21 @@ if (isset($_SESSION['user_id'])) {
         $foto_header = $dados_header['foto'];
     }
 }
+
+// 🌟 DADOS DINÂMICOS: Buscar as modalidades destacadas para a Homepage
+$modalidades_destaque = [];
+try {
+    $modalidades_destaque = get_db()->query('SELECT * FROM modalidade WHERE destaque = 1 ORDER BY nome LIMIT 3')->fetchAll();
+} catch (Exception $e) {
+    // Salvaguarda caso a tabela ainda não tenha as colunas novas
+    $modalidades_destaque = [];
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TripasGYM — Início</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/layout.css">
@@ -26,11 +36,11 @@ if (isset($_SESSION['user_id'])) {
       <a href="index.php" class="logo">
         <span class="logo-icon">🏋️</span>TRIPAS<span>GYM</span>
       </a>
+    <div class="menu-toggle">⋮</div>
     <ul>
       <li><a href="index.php#sobre">SOBRE NÓS</a></li>
       <li><a href="classes.php">AULAS</a></li>
       <li><a href="planos.php">PLANOS</a></li>
-      <li><a href="index.php#instalacoes">INSTALAÇÕES</a></li>
       <li><a href="index.php#horarios">HORÁRIOS</a></li>
       <li><a href="index.php#contactos">CONTACTOS</a></li>
   
@@ -116,18 +126,27 @@ if (isset($_SESSION['user_id'])) {
         <div class="linha-decorativa"></div>
       </div>
       <div class="preview-grid">
-        <div class="preview-card">
-          <img src="assets/images/classes/HIIT.png" alt="HIIT">
-          <div class="tag-aula">HIIT</div>
-        </div>
-        <div class="preview-card">
-          <img src="assets/images/classes/cycling.png" alt="Ciclismo">
-          <div class="tag-aula">CYCLING</div>
-        </div>
-        <div class="preview-card">
-          <img src="assets/images/classes/pilates.png" alt="Pilates">
-          <div class="tag-aula">PILATES</div>
-        </div>
+        <?php if (empty($modalidades_destaque)): ?>
+          <div class="preview-card">
+            <img src="assets/images/classes/HIIT.png" alt="HIIT">
+            <div class="tag-aula">HIIT</div>
+          </div>
+          <div class="preview-card">
+            <img src="assets/images/classes/cycling.png" alt="Ciclismo">
+            <div class="tag-aula">CYCLING</div>
+          </div>
+          <div class="preview-card">
+            <img src="assets/images/classes/pilates.png" alt="Pilates">
+            <div class="tag-aula">PILATES</div>
+          </div>
+        <?php else: ?>
+          <?php foreach ($modalidades_destaque as $mod): ?>
+            <div class="preview-card">
+              <img src="<?php echo htmlspecialchars($mod['imagem'] ?? 'assets/images/classes/default.png'); ?>" alt="<?php echo htmlspecialchars($mod['nome']); ?>">
+              <div class="tag-aula"><?php echo htmlspecialchars($mod['nome']); ?></div>
+            </div>
+          <?php endforeach; ?>
+        <?php endif; ?>
       </div>
     </section>
 
@@ -164,8 +183,6 @@ if (isset($_SESSION['user_id'])) {
           <ul>
             <li><a href="#sobre">• Sobre Nós</a></li>
             <li><a href="classes.php">• Aulas</a></li>
-            <li><a href="#horarios">• Horários</a></li>
-            <li><a href="#contactos">• Contactos</a></li>
           </ul>
         </div>
 
@@ -184,6 +201,17 @@ if (isset($_SESSION['user_id'])) {
       </div>
     </div>
   </footer>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const menuToggle = document.querySelector('.menu-toggle');
+        const menuLista = document.querySelector('nav ul');
 
+        if (menuToggle && menuLista) {
+            menuToggle.addEventListener('click', function() {
+                menuLista.classList.toggle('menu-aberto');
+            });
+        }
+    });
+  </script>
 </body>
 </html>
