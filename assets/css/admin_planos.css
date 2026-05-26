@@ -1,0 +1,128 @@
+/* ==============================================================================
+   ESTILOS EXCLUSIVOS PARA A GESTÃO DE PLANOS (PAINEL ADMIN) - admin_planos.php
+   ============================================================================== */
+
+/* Ajustes estruturais da página e alinhamento com a barra lateral */
+.admin-main-planos {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+}
+
+.sidebar-subtitle {
+    font-size: 11px;
+    opacity: 0.6;
+    letter-spacing: 2px;
+}
+
+.nav-item-sair {
+    color: #ff4d4d;
+}
+
+/* Header da secção de planos */
+.admin-planos-header {
+    margin-bottom: 30px;
+    background: none;
+    border: none;
+    padding: 0;
+    position: static;
+}
+
+.admin-planos-header h1 {
+    color: #111e47;
+    margin: 0;
+}
+
+.admin-planos-header p {
+    color: #666;
+    margin-top: 5px;
+}
+
+.section-planos {
+    margin-bottom: 40px;
+}
+
+/* Formulário de edição inline de planos */
+.form-editar-plano {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+}
+
+.form-editar-plano input[type="text"], 
+.form-editar-plano input[type="number"] {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.form-editar-plano .input-nome {
+    width: 15%;
+}
+
+.form-editar-plano .input-preco {
+    width: 12%;
+}
+
+.form-editar-plano .input-descricao {
+    flex-grow: 1;
+}
+
+/* Botões e Utilitários */
+.btn-salvar {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 7px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+}
+
+.btn-salvar:hover {
+    background-color: #218838;
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* Alertas de feedback */
+.alert {
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Emblemas / Badges de estatuto */
+.badge-plano {
+    background: #111e47;
+    color: #ffcc00;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.badge-nenhum {
+    background: #e2e3e5;
+    color: #383d41;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+}

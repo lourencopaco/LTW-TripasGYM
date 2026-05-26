@@ -1,0 +1,323 @@
+/* =========================================
+   ESTILOS EXCLUSIVOS DO PAINEL DE ADMIN
+   ========================================= */
+
+.admin-body {
+    background-color: #f4f6f9;
+    margin: 0;
+    font-family: sans-serif;
+    color: #333333;
+}
+
+/* Layout de Duas Colunas */
+.admin-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* --- SIDEBAR --- */
+.admin-sidebar {
+    width: 260px;
+    background-color: #111e47; /* O azul escuro do teu ginásio */
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    position: fixed;
+    height: 100vh;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+}
+
+.sidebar-logo {
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    padding-bottom: 25px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    letter-spacing: 1px;
+}
+.sidebar-logo span {
+    color: #ffcc00; /* Amarelo do ginásio */
+}
+.badge-admin {
+    display: block;
+    font-size: 11px;
+    background: #ffcc00;
+    color: #111e47;
+    width: fit-content;
+    margin: 5px auto 0 auto;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 900;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 10px;
+    gap: 5px;
+}
+
+.nav-item {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    padding: 12px 15px;
+    border-radius: 5px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.nav-item:hover, .nav-item.active {
+    background-color: rgba(255,255,255,0.1);
+    color: #ffcc00;
+    padding-left: 20px;
+}
+
+.sidebar-divider {
+    border: 0;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin: 15px 0;
+}
+
+.nav-item.view-site {
+    color: #5cb85c;
+}
+.nav-item.logout {
+    color: #d9534f;
+}
+
+/* --- ÁREA PRINCIPAL --- */
+.admin-main {
+    flex-grow: 1;
+    margin-left: 260px; /* Empurra o conteúdo para não ficar debaixo da sidebar */
+    padding: 30px;
+}
+
+/* Barra de topo */
+.admin-header {
+    background: #ffffff;
+    padding: 15px 25px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    margin-bottom: 30px;
+}
+.welcome-text {
+    font-size: 16px;
+}
+.admin-avatar {
+    background: #111e47;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* Grelha de Estatísticas */
+.admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.stat-icon {
+    font-size: 35px;
+    background: #f0f2f5;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50px;
+}
+
+.stat-info h3 {
+    margin: 0;
+    font-size: 24px;
+    color: #111e47;
+}
+.stat-info p {
+    margin: 2px 0 0 0;
+    color: #777;
+    font-size: 14px;
+}
+
+/* Caixa Branca de Conteúdo (Tabelas, etc) */
+.admin-content-box {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.box-header {
+    margin-bottom: 20px;
+}
+.box-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #111e47;
+}
+.box-header .subtext {
+    font-size: 13px;
+    color: #888;
+}
+
+/* Tabelas Administrativas */
+.table-responsive {
+    overflow-x: auto;
+}
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.admin-table th {
+    background-color: #f8f9fa;
+    color: #555;
+    padding: 12px;
+    border-bottom: 2px solid #eaeaea;
+    font-weight: 600;
+}
+
+.admin-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eaeaea;
+    color: #444;
+}
+
+.admin-table tr:hover {
+    background-color: #fdfdfd;
+}
+
+/* =========================================
+   RESPONSIVIDADE: MOBILE & TABLETS (ADMIN)
+   ========================================= */
+@media (max-width: 850px) {
+    /* Passa o layout para empilhar de cima para baixo */
+    .admin-container {
+        flex-direction: column !important;
+    }
+
+    /* O MENU LATERAL (SIDEBAR) PASSA PARA O TOPO */
+    .admin-sidebar {
+        position: relative !important;   /* Deixa de estar colado à esquerda */
+        width: 100% !important;          /* Ocupa o ecrã todo na largura */
+        height: auto !important;         /* CRÍTICO: Tira a altura de 100vh que estava a empurrar o resto! */
+        min-height: auto !important;
+        padding: 20px 10px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* A ÁREA PRINCIPAL PERDE A MARGEM INVISÍVEL */
+    .admin-main {
+        margin-left: 0 !important;       /* CRÍTICO: Remove o empurrão de 260px! */
+        padding: 15px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Botões do Menu Transformados em "Pílulas" */
+    .sidebar-nav {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        justify-content: center !important;
+        margin-top: 15px !important;
+        padding: 0 !important;
+    }
+
+    .nav-item {
+        margin-bottom: 0 !important;
+        padding: 10px 15px !important;
+        font-size: 13px !important;
+        border-radius: 20px !important;
+        text-align: center !important;
+        flex: 1 1 auto !important;
+    }
+
+    .sidebar-divider {
+        width: 100% !important;
+        margin: 10px 0 !important;
+    }
+
+    /* Os formulários de criação empilham em telemóvel */
+    form[style*="display: flex"] {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+
+    form button {
+        width: 100% !important;
+        margin-top: 10px !important;
+    }
+
+    /* TABELAS com Scroll Horizontal */
+    .table-responsive {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important; 
+        border: 1px solid #eaeaea !important;
+        border-radius: 8px !important;
+    }
+    
+    .admin-table {
+        min-width: 700px !important; 
+    }
+}
+
+/* ==============================================================================
+   REGRAS DE SUPORTE REMOÇÃO DE CSS INLINE DO ADMIN.PHP
+   ============================================================================== */
+
+/* Cor vermelha para o link de Sair na sidebar */
+.nav-item-sair {
+    color: #ff4d4d !important;
+}
+
+/* Estilo base para as badges de estatuto da listagem */
+.badge-status {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+/* Variante para o utilizador que é Sócio */
+.status-socio {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+/* Variante para o utilizador que é apenas Membro */
+.status-membro {
+    background-color: #e2e3e5;
+    color: #383d41;
+}
+
+/* Subtítulo auxiliar na logo da sidebar */
+.sidebar-subtitle {
+    font-size: 11px;
+    opacity: 0.6;
+    letter-spacing: 2px;
+}
