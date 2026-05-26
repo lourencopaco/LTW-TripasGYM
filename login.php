@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($user) {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['nome'] = $user['nome'];
+        $_SESSION['nivel'] = $user['nivel'];
         header("Location: index.php"); 
         exit;
     } else {
