@@ -11,20 +11,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user = verificar_login($username, $password);
 
     if ($user) {
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['nome'] = $user['nome'];
-        
-        // GUARDA O STATUS DE ADMIN NA SESSÃO (0 para sócio, 1 para admin)
-        $_SESSION['is_admin'] = (int)($user['is_admin'] ?? 0); 
-        $_SESSION['id_plano'] = $user['id_plano'] ?? null;
+      $_SESSION['user_id'] = $user['id'];
+      $_SESSION['nome'] = $user['nome'];
+      $_SESSION['is_admin'] = (int)$user['is_admin'];
+      $_SESSION['is_treinador'] = isset($user['is_treinador']) ? (int)$user['is_treinador'] : 0;
+      $_SESSION['id_plano'] = $user['id_plano'];
 
-        // REDIRECIONAMENTO INTELIGENTE
-        if ($_SESSION['is_admin'] === 1) {
-            header("Location: admin.php"); // Se for admin, vai para o backstage
-        } else {
-            header("Location: index.php"); // Se for cliente, vai para o site normal
-        }
-        exit;
+      // Redirecionamento baseado no cargo (Role-based Routing)
+      if ($_SESSION['is_admin'] === 1) {
+        header("Location: admin.php");
+    } elseif ($_SESSION['is_treinador'] === 1) {
+        header("Location: treinador.php"); // Envia para o painel do treinador
+    } else {
+        header("Location: index.php"); // Membro comum vai para a Home
+      }
+      exit;
     } else {
         $erro = "Utilizador ou senha incorretos.";
     }

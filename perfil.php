@@ -12,14 +12,24 @@ $erro = "";
 $sucesso = "";
 
 // ==========================================
+// R - READ (LER DADOS ANTES PARA USAR NO UPDATE/HTML)
+// ==========================================
+$dados_user = get_utilizador_by_id($user_id);
+
+if (!$dados_user) {
+    session_destroy();
+    header("Location: index.php");
+    exit;
+}
+
+// ==========================================
 // U - UPDATE (ATUALIZAR PERFIL E FOTO)
 // ==========================================
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
     $novo_nome = trim($_POST['nome']);
     $novo_email = trim($_POST['email']);
     
-    $dados_atuais = get_utilizador_by_id($user_id);
-    $caminho_foto = $dados_atuais['foto'] ?? null;
+    $caminho_foto = $dados_user['foto'] ?? null;
 
     if (empty($novo_nome) || empty($novo_email)) {
         $erro = "Por favor, preenche o nome e o e-mail.";
@@ -52,6 +62,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
                 atualizar_utilizador($user_id, $novo_nome, $novo_email, $caminho_foto);
                 $sucesso = "Perfil atualizado com sucesso!";
                 $_SESSION['nome'] = $novo_nome; 
+                // Atualiza os dados locais para refletir na página instantaneamente
+                $dados_user['nome'] = $novo_nome;
+                $dados_user['email'] = $novo_email;
+                $dados_user['foto'] = $caminho_foto;
             } catch (PDOException $e) {
                 $erro = "Erro ao atualizar. O e-mail já pode estar em uso.";
             }
@@ -71,17 +85,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_apagar'])) {
     } catch (PDOException $e) {
         $erro = "Erro ao eliminar a conta.";
     }
-}
-
-// ==========================================
-// R - READ (LER DADOS)
-// ==========================================
-$dados_user = get_utilizador_by_id($user_id);
-
-if (!$dados_user) {
-    session_destroy();
-    header("Location: index.php");
-    exit;
 }
 
 $nome_utilizador = $_SESSION['nome'];
@@ -123,12 +126,21 @@ $nome_utilizador = $_SESSION['nome'];
         <p class="perfil-desc">Gere os teus dados de associado aqui.</p>
 
         <?php if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === 1): ?>
-            <div style="background-color: #fff9e6; border: 2px dashed #ffcc00; padding: 25px; border-radius: 8px; text-align: center; margin-bottom: 30px;">
-                <h3 style="margin: 0 0 10px 0; color: #111e47; font-size: 20px;">👑 Modo Administrador Ativo</h3>
-                <p style="margin: 0 0 20px 0; color: #555; font-size: 14px;">Acede ao backstage do ginásio para gerir sócios, aulas e muito mais.</p>
-                <a href="admin.php" class="btn-yellow" style="text-decoration: none;">⚙️ ENTRAR NO PAINEL ADMIN</a>
+            <div class="role-banner admin">
+                <h3 class="role-banner-title">👑 Modo Administrador Ativo</h3>
+                <p class="role-banner-desc">Acede ao backstage do ginásio para gerir sócios, aulas e muito mais.</p>
+                <a href="admin.php" class="btn-yellow">⚙️ ENTRAR NO PAINEL ADMIN</a>
             </div>
         <?php endif; ?>
+
+        <?php if (isset($dados_user['is_treinador']) && $dados_user['is_treinador'] == 1): ?>
+            <div class="role-banner treinador">
+                <h3 class="role-banner-title">🏋️ Portal do Treinador</h3>
+                <p class="role-banner-desc">Acede ao teu painel para consultar horários e gerir as listas de inscritos nas tuas aulas.</p>
+                <a href="treinador.php" class="btn-role-treinador">📋 ENTRAR NO PORTAL</a>
+            </div>
+        <?php endif; ?>
+
         <?php if (!empty($erro)): ?>
             <div class="alert alert-danger"><?php echo htmlspecialchars($erro); ?></div>
         <?php endif; ?>

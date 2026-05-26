@@ -230,3 +230,109 @@ function atualizar_plano_completo(int $id, string $nome, float $preco_mensal, st
     $stmt = get_db()->prepare('UPDATE plano SET nome = ?, preco_mensal = ?, descricao = ? WHERE id = ?');
     return $stmt->execute([$nome, $preco_mensal, $descricao, $id]);
 }
+
+// ==============================================================================
+// SISTEMA DE TREINADORES / INSTRUTORES
+// ==============================================================================
+
+// Garante que as colunas de interligação existem na Base de Dados de forma segura
+function verificar_e_criar_sistema_treinadores() {
+    $db = get_db();
+    // 1. Criar flag is_treinador na tabela utilizador
+    try {
+        $db->query("SELECT is_treinador FROM utilizador LIMIT 1");
+    } catch (Exception $e) {
+        $db->exec("ALTER TABLE utilizador ADD COLUMN is_treinador INTEGER DEFAULT 0");
+    }
+    // 2. Criar chave estrangeira id_utilizador na tabela instrutor para permitir login
+    try {
+        $db->query("SELECT id_utilizador FROM instrutor LIMIT 1");
+    } catch (Exception $e) {
+        try {
+            $db->exec("ALTER TABLE instrutor ADD COLUMN id_utilizador INTEGER DEFAULT NULL");
+        } catch (Exception $ex) {}
+    }
+}
+
+// Procura a lista de todos os instrutores para o Admin escolher no formulário
+function get_lista_instrutores(): array {
+    verificar_e_criar_sistema_treinadores();
+    try {
+        return get_db()->query("SELECT * FROM instrutor ORDER BY nome")->fetchAll();
+    } catch (Exception $e) {
+        return [];
+    }
+}
+
+// Procura apenas as aulas atribuídas ao treinador que tem a sessão iniciada
+function get_aulas_por_treinador(int $id_utilizador): array {
+    verificar_e_criar_sistema_treinadores();
+    try {
+        $stmt = get_db()->prepare("
+            SELECT aula.*, modalidade.nome AS modalidade
+            FROM aula
+            JOIN modalidade ON aula.id_modalidade = modalidade.id
+            JOIN instrutor  ON aula.id_instrutor  = instrutor.id
+            WHERE instrutor.id_utilizador = ?
+            ORDER BY aula.dia_semana, aula.hora_inicio
+        ");
+        $stmt->execute([$id_utilizador]);
+        return $stmt->fetchAll();
+    } catch (Exception $e) {
+        return [];
+    }
+}
+
+// Procura a lista de alunos (Nome, Email, Telemóvel) inscritos numa determinada aula
+function get_alunos_inscritos_na_aula(int $id_aula): array {
+    try {
+        $stmt = get_db()->prepare("
+            SELECT u.id, u.nome, u.email, u.telemovel
+            FROM inscricao i
+            JOIN utilizador u ON i.id_utilizador = u.id
+            WHERE i.id_aula = ?
+            ORDER BY u.nome ASC
+        ");
+        $stmt->execute([$id_aula]);
+        return $stmt->fetchAll();
+    } catch (Exception $e) {
+        return [];
+    }
+}
+
+// Função inteligente para promover a treinador e sincronizar tabelas
+function alterar_estatuto_treinador(int $id_user, int $novo_status): bool {
+    verificar_e_criar_sistema_treinadores();
+    $db = get_db();
+    
+    try {
+        $db->beginTransaction();
+        
+        // 1. Atualizar o cargo na tabela de utilizadores
+        $stmt = $db->prepare("UPDATE utilizador SET is_treinador = ? WHERE id = ?");
+        $stmt->execute([$novo_status, $id_user]);
+        
+        // 2. Sincronizar com a tabela instrutor para as Aulas aceitarem a Foreign Key
+        if ($novo_status === 1) {
+            // Vai buscar o nome
+            $stmt = $db->prepare("SELECT nome FROM utilizador WHERE id = ?");
+            $stmt->execute([$id_user]);
+            $user = $stmt->fetch();
+            
+            // Verifica se já está na tabela instrutor para não duplicar
+            $stmt = $db->prepare("SELECT id FROM instrutor WHERE id_utilizador = ?");
+            $stmt->execute([$id_user]);
+            if (!$stmt->fetch()) {
+                // Insere na tabela instrutor para validar as aulas!
+                $stmt = $db->prepare("INSERT INTO instrutor (nome, id_utilizador) VALUES (?, ?)");
+                $stmt->execute([$user['nome'], $id_user]);
+            }
+        }
+        
+        $db->commit();
+        return true;
+    } catch (Exception $e) {
+        $db->rollBack();
+        throw $e;
+    }
+}

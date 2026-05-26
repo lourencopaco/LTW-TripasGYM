@@ -1,0 +1,245 @@
+/* ==============================================================================
+   ESTILOS EXCLUSIVOS PARA O PAINEL DO TREINADOR (COMPLETAMENTE RESPONSIVO)
+   ============================================================================== */
+
+.trainer-body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+}
+
+.trainer-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar do Treinador */
+.trainer-sidebar {
+    width: 260px;
+    background-color: #111e47;
+    color: white;
+    padding: 20px;
+    position: fixed;
+    height: 100vh;
+    box-sizing: border-box;
+}
+
+.trainer-sidebar .logo-box {
+    font-size: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 15px;
+}
+
+.trainer-sidebar span {
+    color: #ffcc00;
+}
+
+.trainer-sidebar small {
+    font-size: 11px;
+    opacity: 0.7;
+    display: block;
+    margin-top: 5px;
+}
+
+.trainer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.trainer-nav a {
+    color: #ffffff;
+    text-decoration: none;
+    padding: 12px 15px;
+    border-radius: 4px;
+    font-weight: bold;
+    display: block;
+    transition: background 0.2s;
+}
+
+.trainer-nav a:hover, 
+.trainer-nav a.active {
+    background-color: #ffcc00;
+    color: #111e47;
+}
+
+.trainer-nav .logout {
+    color: #ff4d4d;
+    margin-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 20px;
+}
+
+/* Área de Conteúdo Principal */
+.trainer-main {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+    padding: 40px;
+    box-sizing: border-box;
+}
+
+.trainer-header {
+    margin-bottom: 40px;
+}
+
+.trainer-header h1 {
+    color: #111e47;
+    margin: 0 0 5px 0;
+    font-size: 28px;
+}
+
+.trainer-header p {
+    color: #666;
+    margin: 0;
+}
+
+/* Blocos de Informação */
+.trainer-section {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 30px;
+}
+
+.section-title {
+    font-size: 18px;
+    color: #111e47;
+    margin-top: 0;
+    margin-bottom: 20px;
+    border-left: 4px solid #ffcc00;
+    padding-left: 10px;
+}
+
+/* Tabelas */
+.trainer-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.trainer-table th {
+    background-color: #f8f9fa;
+    color: #111e47;
+    text-align: left;
+    padding: 12px 15px;
+    font-weight: bold;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.trainer-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #dee2e6;
+    color: #333;
+    vertical-align: top;
+}
+
+.badge-vagas {
+    background-color: #e2e3e5;
+    color: #383d41;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Sub-lista de Alunos */
+.alunos-list {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.alunos-list li {
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.text-muted {
+    color: #888;
+    font-style: italic;
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* ==============================================================================
+   RESPONSIVIDADE (MOBILE / TABLET)
+   ============================================================================== */
+@media (max-width: 900px) {
+    .trainer-container {
+        flex-direction: column;
+    }
+
+    .trainer-sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 15px;
+    }
+
+    .trainer-sidebar .logo-box {
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        text-align: center;
+    }
+
+    .trainer-nav {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .trainer-nav a {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .trainer-nav .logout {
+        margin-top: 0;
+        border-top: none;
+        padding-top: 8px;
+    }
+
+    .trainer-main {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px;
+    }
+
+    /* Transformar tabela em blocos verticais no telemóvel */
+    .trainer-table thead {
+        display: none;
+    }
+
+    .trainer-table tr {
+        display: block;
+        background: #fdfdfd;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        padding: 15px;
+    }
+
+    .trainer-table td {
+        display: block;
+        text-align: right;
+        padding: 8px 0;
+        border-bottom: 1px dashed #eee;
+    }
+
+    .trainer-table td::before {
+        content: attr(data-label);
+        float: left;
+        font-weight: bold;
+        color: #111e47;
+    }
+
+    .trainer-table td:last-child {
+        border-bottom: none;
+        text-align: left;
+    }
+}
