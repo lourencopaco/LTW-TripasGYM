@@ -26,7 +26,7 @@ $nome_instrutor = $dados_instrutor['nome'];
 ?>
 
 <?php
-//usar o CRUD: sacar as aulas do treinador- gracias professor 
+//usar o CRUD para sacar as aulas do treinador- gracias professor 
 $stmt_aulas = $db->prepare("
     SELECT aula.*, modalidade.nome AS nome_modalidade 
     FROM aula 
@@ -68,7 +68,46 @@ $aulas = $stmt_aulas->fetchAll();
         Bem-vindo, Treinador <b><?php echo htmlspecialchars($nome_instrutor); ?></b>. Aqui podes ver e gerir o teu mapa de aulas.
     </p>
 
-    </main>
+    <!-- caso queiramos dar permissao ao instrutor para criar aulas, já fica (enquano tenho cabeça)-->
+    <!--<div style="text-align: right; margin-bottom: 20px;"> 
+        <a href="criar_aula.php" class="btn-yellow" style="font-size: 14px; padding: 10px 20px;">+ Criar Nova Aula</a>
+    </div> -->
+
+    <?php if (empty($aulas)): ?>
+        <p style="text-align: center; color: #888; font-size: 1.1rem; margin-top: 40px;">
+            Ainda não tens nenhuma aula agendada.
+        </p>
+    <?php else: ?>
+        <table>
+          <thead>
+            <tr>
+              <th>Modalidade</th>
+              <th>Dia da Semana</th>
+              <th>Hora de Início</th>
+              <th>Duração</th>
+              <th>Capacidade Max.</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($aulas as $aula): ?>
+              <tr>
+                <td><?php echo htmlspecialchars($aula['nome_modalidade']); ?></td>
+                <td><?php echo htmlspecialchars($aula['dia_semana']); ?></td>
+                <td><?php echo htmlspecialchars($aula['hora_inicio']); ?></td>
+                <td><?php echo htmlspecialchars($aula['duração']);  ?></td>
+                <td><?php echo htmlspecialchars($aula['capacidade_max']); ?></td>
+                <td>
+                  <a href="editar_aula.php?id=<?php echo $aula['id']; ?>" class="btn-yellow" style="padding: 6px 12px; font-size: 12px; margin-right: 5px;">Editar</a>
+                  <a href="eliminar_aula.php?id=<?php echo $aula['id']; ?>" class="btn-danger" style="padding: 6px 12px; font-size: 12px; display: inline-block; width: auto; margin-top: 0;" onclick="return confirm('Tens a certeza que queres eliminar esta aula?');">Apagar</a>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+    <?php endif; ?>
+
+  </main>
 
 </body>
 </html>
