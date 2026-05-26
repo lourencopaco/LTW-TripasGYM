@@ -41,7 +41,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_criar_aula'])) {
 
 // 3. BUSCAR DADOS PARA EXIBIR
 $aulas = get_aulas(); // Usa a tua função pronta!
-$modalidades = get_modalidades(); // Para o dropdown
+$modalidades = get_modalidades(); // Para preencher a caixa de opções do formulário
+
+// Utilitário rápido para formatar dias da semana (caso queiras exibir de forma bonita)
+$dias_semana = [
+    'Segunda' => 'Segunda-feira',
+    'Terca' => 'Terça-feira',
+    'Quarta' => 'Quarta-feira',
+    'Quinta' => 'Quinta-feira',
+    'Sexta' => 'Sexta-feira',
+    'Sabado' => 'Sábado'
+];
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -51,7 +61,7 @@ $modalidades = get_modalidades(); // Para o dropdown
     <title>Gerir Aulas — TripasGYM Admin</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/admin.css">
-</head>
+    <link rel="stylesheet" href="assets/css/admin_aulas.css"> </head>
 <body class="admin-body">
 
     <div class="admin-container">
@@ -63,7 +73,7 @@ $modalidades = get_modalidades(); // Para o dropdown
                 <a href="admin_membros.php" class="nav-item">👥 Gerir Utilizadores</a>
                 <a href="admin_aulas.php" class="nav-item active">📅 Aulas e Horários</a>
                 <a href="admin_modalidades.php" class="nav-item">🏷️ Gerir Modalidades</a>
-                <a href="#" class="nav-item">💳 Planos de Inscrição</a>
+                <a href="admin_planos.php" class="nav-item">💳 Planos de Inscrição</a>
                 <hr class="sidebar-divider">
                 <a href="index.php" class="nav-item view-site">🌐 Ver Site Público</a>
                 <a href="logout.php" class="nav-item logout">🚪 Sair</a>
@@ -76,57 +86,54 @@ $modalidades = get_modalidades(); // Para o dropdown
             </header>
 
             <?php if ($mensagem): ?>
-                <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                <div class="alert-success-aula">
                     <?php echo htmlspecialchars($mensagem); ?>
                 </div>
             <?php endif; ?>
 
-            <section class="admin-content-box" style="margin-bottom: 30px; background: #fff9e6; border: 1px solid #ffcc00;">
+            <section class="admin-content-box box-create-aula">
                 <div class="box-header">
-                    <h2>Adicionar Nova Aula</h2>
+                    <h2>Agendar Nova Aula</h2>
                 </div>
-                <form method="POST" style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
-                    
+                <form method="POST" class="form-criar-aula">
                     <div>
-                        <label style="font-size: 13px; font-weight: bold;">Modalidade:</label><br>
-                        <select name="modalidade" required style="padding: 10px; border-radius: 4px; border: 1px solid #ccc; width: 180px;">
+                        <label class="form-label-aula">Modalidade:</label>
+                        <select name="modalidade" required class="input-aula w-modalidade">
+                            <option value="">(Escolher)</option>
                             <?php foreach ($modalidades as $mod): ?>
                                 <option value="<?php echo $mod['id']; ?>"><?php echo htmlspecialchars($mod['nome']); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
-
                     <div>
-                        <label style="font-size: 13px; font-weight: bold;">Dia da Semana:</label><br>
-                        <select name="dia" required style="padding: 10px; border-radius: 4px; border: 1px solid #ccc; width: 150px;">
+                        <label class="form-label-aula">Dia da Semana:</label>
+                        <select name="dia" required class="input-aula w-dia">
                             <option value="Segunda">Segunda-feira</option>
-                            <option value="Terça">Terça-feira</option>
+                            <option value="Terca">Terça-feira</option>
                             <option value="Quarta">Quarta-feira</option>
                             <option value="Quinta">Quinta-feira</option>
                             <option value="Sexta">Sexta-feira</option>
-                            <option value="Sábado">Sábado</option>
+                            <option value="Sabado">Sábado</option>
                         </select>
                     </div>
-
                     <div>
-                        <label style="font-size: 13px; font-weight: bold;">Hora (Ex: 18:00):</label><br>
-                        <input type="time" name="hora" required style="padding: 9px; border-radius: 4px; border: 1px solid #ccc;">
+                        <label class="form-label-aula">Hora (Ex: 18:00):</label>
+                        <input type="time" name="hora" required class="input-time-aula">
                     </div>
-
                     <div>
-                        <label style="font-size: 13px; font-weight: bold;">Lotação Max:</label><br>
-                        <input type="number" name="capacidade" min="1" value="20" required style="padding: 10px; border-radius: 4px; border: 1px solid #ccc; width: 80px;">
+                        <label class="form-label-aula">Lotação Max:</label>
+                        <input type="number" name="capacidade" min="1" value="20" required class="input-aula w-capacidade">
                     </div>
-
-                    <button type="submit" name="btn_criar_aula" style="background: #111e47; color: white; border: none; padding: 11px 20px; border-radius: 4px; font-weight: bold; cursor: pointer;">+ CRIAR AULA</button>
+                    <div>
+                        <button type="submit" name="btn_criar_aula" class="btn-add-aula">+ CRIAR AULA</button>
+                    </div>
                 </form>
             </section>
 
             <section class="admin-content-box">
                 <div class="box-header">
-                    <h2>Aulas Agendadas (<?php echo count($aulas); ?>)</h2>
+                    <h2>Aulas Agendadas</h2>
                 </div>
-                
                 <div class="table-responsive">
                     <table class="admin-table">
                         <thead>
@@ -134,32 +141,31 @@ $modalidades = get_modalidades(); // Para o dropdown
                                 <th>Modalidade</th>
                                 <th>Dia</th>
                                 <th>Hora</th>
-                                <th>Inscritos</th>
+                                <th>Lotação</th>
                                 <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($aulas)): ?>
-                                <tr><td colspan="5" style="text-align:center;">Não existem aulas criadas.</td></tr>
+                                <tr><td colspan="5" class="text-center">Não existem aulas criadas.</td></tr>
                             <?php else: ?>
                                 <?php foreach ($aulas as $aula): ?>
                                     <?php 
-                                        // Usa a tua função para contar quantos inscritos existem nesta aula
                                         $vagas_ocupadas = contar_inscritos($aula['id']); 
                                     ?>
                                     <tr>
-                                        <td><strong><?php echo htmlspecialchars($aula['modalidade']); ?></strong><br><small>Instrutor: <?php echo htmlspecialchars($aula['instrutor'] ?? 'N/A'); ?></small></td>
+                                        <td><strong><?php echo htmlspecialchars($aula['modalidade']); ?></strong></td>
                                         <td><?php echo htmlspecialchars($aula['dia_semana']); ?></td>
                                         <td><?php echo htmlspecialchars($aula['hora_inicio']); ?></td>
                                         <td>
-                                            <span style="background: #eee; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">
+                                            <span class="badge-vagas">
                                                 <?php echo $vagas_ocupadas; ?> / <?php echo $aula['capacidade_max']; ?>
                                             </span>
                                         </td>
                                         <td>
                                             <form method="POST" onsubmit="return confirm('Apagar esta aula? As inscrições feitas serão perdidas.');">
                                                 <input type="hidden" name="id_aula" value="<?php echo $aula['id']; ?>">
-                                                <button type="submit" name="btn_apagar_aula" style="background: #d9534f; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">Apagar</button>
+                                                <button type="submit" name="btn_apagar_aula" class="btn-delete-aula">Apagar</button>
                                             </form>
                                         </td>
                                     </tr>

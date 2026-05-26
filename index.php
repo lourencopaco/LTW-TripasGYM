@@ -177,8 +177,6 @@ try {
           <ul>
             <li><a href="#sobre">• Sobre Nós</a></li>
             <li><a href="classes.php">• Aulas</a></li>
-            <li><a href="#horarios">• Horários</a></li>
-            <li><a href="#contactos">• Contactos</a></li>
           </ul>
         </div>
 

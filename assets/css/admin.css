@@ -284,3 +284,40 @@
         min-width: 700px !important; 
     }
 }
+
+/* ==============================================================================
+   REGRAS DE SUPORTE REMOÇÃO DE CSS INLINE DO ADMIN.PHP
+   ============================================================================== */
+
+/* Cor vermelha para o link de Sair na sidebar */
+.nav-item-sair {
+    color: #ff4d4d !important;
+}
+
+/* Estilo base para as badges de estatuto da listagem */
+.badge-status {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+/* Variante para o utilizador que é Sócio */
+.status-socio {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+/* Variante para o utilizador que é apenas Membro */
+.status-membro {
+    background-color: #e2e3e5;
+    color: #383d41;
+}
+
+/* Subtítulo auxiliar na logo da sidebar */
+.sidebar-subtitle {
+    font-size: 11px;
+    opacity: 0.6;
+    letter-spacing: 2px;
+}

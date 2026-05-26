@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_criar_modalidade'
     }
 }
 
-// LÓGICA PARA APAGAR MODALIDADE (Mantém-se igual)
+// LÓGICA PARA APAGAR MODALIDADE
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_apagar_modalidade'])) {
     $id_modalidade = (int)$_POST['id_modalidade'];
     try {
@@ -71,7 +71,7 @@ $modalidades = get_modalidades();
     <title>Gerir Modalidades — TripasGYM Admin</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/admin.css">
-</head>
+    <link rel="stylesheet" href="assets/css/admin_modalidades.css"> </head>
 <body class="admin-body">
 
     <div class="admin-container">
@@ -83,7 +83,7 @@ $modalidades = get_modalidades();
                 <a href="admin_membros.php" class="nav-item">👥 Gerir Utilizadores</a>
                 <a href="admin_aulas.php" class="nav-item">📅 Aulas e Horários</a>
                 <a href="admin_modalidades.php" class="nav-item active">🏷️ Gerir Modalidades</a>
-                <a href="#" class="nav-item">💳 Planos de Inscrição</a>
+                <a href="admin_planos.php" class="nav-item">💳 Planos de Inscrição</a>
                 <hr class="sidebar-divider">
                 <a href="index.php" class="nav-item view-site">🌐 Ver Site Público</a>
                 <a href="logout.php" class="nav-item logout">🚪 Sair</a>
@@ -96,35 +96,35 @@ $modalidades = get_modalidades();
             </header>
 
             <?php if ($mensagem): ?>
-                <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px;"><strong><?php echo htmlspecialchars($mensagem); ?></strong></div>
+                <div class="alert-success-modalidade"><strong><?php echo htmlspecialchars($mensagem); ?></strong></div>
             <?php endif; ?>
             <?php if ($erro): ?>
-                <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin-bottom: 20px;"><strong><?php echo htmlspecialchars($erro); ?></strong></div>
+                <div class="alert-error-modalidade"><strong><?php echo htmlspecialchars($erro); ?></strong></div>
             <?php endif; ?>
 
-            <section class="admin-content-box" style="margin-bottom: 30px; background: #f1f3f9; border: 1px solid #111e47;">
+            <section class="admin-content-box box-create-modalidade">
                 <div class="box-header">
                     <h2>Adicionar Nova Modalidade</h2>
                 </div>
-                <form method="POST" enctype="multipart/form-data" style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+                <form method="POST" enctype="multipart/form-data" class="form-criar-modalidade">
                     
-                    <div style="flex-grow: 1;">
-                        <label style="font-size: 13px; font-weight: bold;">Nome (Ex: CROSSFIT):</label><br>
-                        <input type="text" name="nome_modalidade" required style="padding: 10px; border-radius: 4px; border: 1px solid #ccc; width: 100%;">
+                    <div class="form-group-grow">
+                        <label class="form-label-modalidade">Nome (Ex: CROSSFIT):</label><br>
+                        <input type="text" name="nome_modalidade" required class="input-text-modalidade">
                     </div>
 
                     <div>
-                        <label style="font-size: 13px; font-weight: bold;">Imagem Promocional:</label><br>
-                        <input type="file" name="imagem_mod" accept="image/png, image/jpeg" style="padding: 7px; border-radius: 4px; border: 1px solid #ccc; background: white;">
+                        <label class="form-label-modalidade">Imagem Promocional:</label><br>
+                        <input type="file" name="imagem_mod" accept="image/png, image/jpeg" class="input-file-modalidade">
                     </div>
 
-                    <div style="background: white; padding: 10px; border-radius: 4px; border: 1px solid #ccc;">
-                        <label style="font-size: 13px; font-weight: bold; cursor: pointer;">
+                    <div class="checkbox-container-modalidade">
+                        <label class="form-label-clickable">
                             <input type="checkbox" name="destaque" value="1"> 🌟 Mostrar na Homepage? (Máx. 3)
                         </label>
                     </div>
 
-                    <button type="submit" name="btn_criar_modalidade" style="background: #111e47; color: white; border: none; padding: 11px 25px; border-radius: 4px; font-weight: bold; cursor: pointer;">+ ADICIONAR</button>
+                    <button type="submit" name="btn_criar_modalidade" class="btn-add-modalidade">+ ADICIONAR</button>
                 </form>
             </section>
 
@@ -145,19 +145,21 @@ $modalidades = get_modalidades();
                         <tbody>
                             <?php foreach ($modalidades as $mod): ?>
                                 <tr>
-                                    <td><img src="<?php echo htmlspecialchars($mod['imagem'] ?? 'assets/images/classes/default.png'); ?>" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;"></td>
+                                    <td>
+                                        <img src="<?php echo htmlspecialchars($mod['imagem'] ?? 'assets/images/classes/default.png'); ?>" class="img-thumbnail-modalidade" alt="Modalidade">
+                                    </td>
                                     <td><strong><?php echo htmlspecialchars($mod['nome']); ?></strong></td>
                                     <td>
                                         <?php if (isset($mod['destaque']) && $mod['destaque'] == 1): ?>
-                                            <span style="background:#ffcc00; color:#111e47; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold;">Sim</span>
+                                            <span class="badge-destaque-sim">Sim</span>
                                         <?php else: ?>
-                                            <span style="color:#aaa;">Não</span>
+                                            <span class="badge-destaque-nao">Não</span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
                                         <form method="POST" onsubmit="return confirm('Apagar <?php echo htmlspecialchars($mod['nome']); ?>?');">
                                             <input type="hidden" name="id_modalidade" value="<?php echo $mod['id']; ?>">
-                                            <button type="submit" name="btn_apagar_modalidade" style="background: #d9534f; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">Apagar</button>
+                                            <button type="submit" name="btn_apagar_modalidade" class="btn-delete-modalidade">Apagar</button>
                                         </form>
                                     </td>
                                 </tr>

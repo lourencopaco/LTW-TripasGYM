@@ -206,7 +206,6 @@ try {
           <ul>
             <li><a href="index.php#sobre">• Sobre Nós</a></li>
             <li><a href="classes.php">• Aulas</a></li>
-            <li><a href="index.php#horarios">• Horários</a></li>
           </ul>
         </div>
         <div class="footer-column">

@@ -1,0 +1,104 @@
+/* ==============================================================================
+   ESTILOS EXCLUSIVOS PARA A GESTÃO DE AULAS (PAINEL ADMIN)
+   ============================================================================== */
+
+/* Mensagem de sucesso ao criar/apagar */
+.alert-success-aula {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    border: 1px solid #c3e6cb;
+}
+
+/* Secção de criar nova aula (Destacada a amarelo) */
+.box-create-aula {
+    margin-bottom: 30px;
+    background-color: #fff9e6;
+    border: 1px solid #ffcc00;
+}
+
+/* Estrutura do formulário de criação */
+.form-criar-aula {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+/* Etiquetas dos campos (Labels) */
+.form-label-aula {
+    font-size: 13px;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+/* Campos de Input e Select comuns */
+.input-aula {
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+
+.input-time-aula {
+    padding: 9px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+/* Larguras específicas dos campos */
+.w-modalidade { width: 180px; }
+.w-dia { width: 150px; }
+.w-capacidade { width: 80px; }
+
+/* Botão principal de Criar Aula */
+.btn-add-aula {
+    background-color: #111e47;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-add-aula:hover {
+    background-color: #1a2c6b;
+}
+
+/* Botão vermelho de Apagar Aula */
+.btn-delete-aula {
+    background-color: #d9534f;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.btn-delete-aula:hover {
+    background-color: #c9302c;
+}
+
+/* Badge indicativo de vagas ocupadas */
+.badge-vagas {
+    background-color: #eee;
+    color: #333;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Utilitário para centralizar texto na tabela vazia */
+.text-center {
+    text-align: center;
+}

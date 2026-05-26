@@ -53,7 +53,7 @@ try {
                 <a href="admin_membros.php" class="nav-item">👥 Gerir Utilizadores</a>
                 <a href="admin_aulas.php" class="nav-item">📅 Aulas e Horários</a>
                 <a href="admin_modalidades.php" class="nav-item">🏷️ Gerir Modalidades</a>
-                <a href="#" class="nav-item">💳 Planos de Inscrição</a>
+                <a href="admin_planos.php" class="nav-item">💳 Planos de Inscrição</a>
                 <hr class="sidebar-divider">
                 <a href="index.php" class="nav-item view-site">🌐 Ver Site Público</a>
                 <a href="logout.php" class="nav-item logout">🚪 Sair</a>
@@ -124,9 +124,9 @@ try {
                                         <td><?php echo htmlspecialchars($registo['email']); ?></td>
                                         <td>
                                             <?php if ($registo['id_plano'] > 0): ?>
-                                                <span style="background: #d4edda; color: #155724; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Sócio</span>
+                                                <span class="badge-status status-socio">Sócio</span>
                                             <?php else: ?>
-                                                <span style="background: #e2e3e5; color: #383d41; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Membro</span>
+                                                <span class="badge-status status-membro">Membro</span>
                                             <?php endif; ?>
                                         </td>
                                     </tr>

@@ -33,7 +33,7 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
     <title>Gerir Membros — TripasGYM Admin</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/admin.css">
-</head>
+    <link rel="stylesheet" href="assets/css/admin_membros.css"> </head>
 <body class="admin-body">
 
     <div class="admin-container">
@@ -45,7 +45,7 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
                 <a href="admin_membros.php" class="nav-item active">👥 Gerir Utilizadores</a>
                 <a href="admin_aulas.php" class="nav-item">📅 Aulas e Horários</a>
                 <a href="admin_modalidades.php" class="nav-item">🏷️ Gerir Modalidades</a>
-                <a href="#" class="nav-item">💳 Planos de Inscrição</a>
+                <a href="admin_planos.php" class="nav-item">💳 Planos de Inscrição</a>
                 <hr class="sidebar-divider">
                 <a href="index.php" class="nav-item view-site">🌐 Ver Site Público</a>
                 <a href="logout.php" class="nav-item logout">🚪 Sair</a>
@@ -58,7 +58,7 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
             </header>
 
             <?php if ($mensagem): ?>
-                <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                <div class="alert-success-membro">
                     <?php echo htmlspecialchars($mensagem); ?>
                 </div>
             <?php endif; ?>
@@ -83,19 +83,25 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
                             <?php foreach ($utilizadores as $user): ?>
                                 <tr>
                                     <td>#<?php echo $user['id']; ?></td>
-                                    <td><strong><?php echo htmlspecialchars($user['nome']); ?></strong><br><small style="color: #888;">@<?php echo htmlspecialchars($user['username']); ?></small></td>
-                                    <td><?php echo htmlspecialchars($user['email']); ?><br><small><?php echo htmlspecialchars($user['telemovel'] ?? '---'); ?></small></td>
+                                    <td>
+                                        <strong><?php echo htmlspecialchars($user['nome']); ?></strong><br>
+                                        <small class="username-small">@<?php echo htmlspecialchars($user['username']); ?></small>
+                                    </td>
+                                    <td>
+                                        <?php echo htmlspecialchars($user['email']); ?><br>
+                                        <small><?php echo htmlspecialchars($user['telemovel'] ?? '---'); ?></small>
+                                    </td>
                                     <td>
                                         <?php if ($user['id_plano'] > 0): ?>
-                                            <span style="background: #d4edda; color: #155724; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Sócio</span>
+                                            <span class="badge-socio">Sócio</span>
                                         <?php else: ?>
-                                            <span style="background: #e2e3e5; color: #383d41; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Membro</span>
+                                            <span class="badge-membro">Membro</span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
                                         <form method="POST" onsubmit="return confirm('Apagar definitivamente o utilizador <?php echo htmlspecialchars($user['nome']); ?>?');">
                                             <input type="hidden" name="id_utilizador" value="<?php echo $user['id']; ?>">
-                                            <button type="submit" name="btn_apagar" style="background: #d9534f; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">Apagar</button>
+                                            <button type="submit" name="btn_apagar" class="btn-delete-membro">Apagar</button>
                                         </form>
                                     </td>
                                 </tr>

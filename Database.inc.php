@@ -169,3 +169,64 @@ function cancelar_inscricao(int $id_utilizador, int $id_aula): bool {
 function get_planos(): array {
     return get_db()->query('SELECT * FROM plano ORDER BY preco_mensal')->fetchAll();
 }
+
+// ==============================================================================
+// GESTÃO DE PLANOS (PAINEL ADMIN)
+// ==============================================================================
+
+// 1. Atualizar o nome e o preço mensal de um plano existente
+function atualizar_plano(int $id, string $nome, float $preco_mensal): bool {
+    $stmt = get_db()->prepare('UPDATE plano SET nome = ?, preco_mensal = ? WHERE id = ?');
+    return $stmt->execute([$nome, $preco_mensal, $id]);
+}
+
+// 2. Obter todos os sócios e associar o respetivo nome do plano e preço ativo
+function get_socios_com_planos(): array {
+    try {
+        return get_db()->query('
+            SELECT u.id, u.nome, u.email, u.telemovel, p.nome AS nome_plano, p.preco_mensal
+            FROM utilizador u
+            LEFT JOIN plano p ON u.id_plano = p.id
+            WHERE u.is_admin = 0
+            ORDER BY u.nome ASC
+        ')->fetchAll();
+    } catch (Exception $e) {
+        return [];
+    }
+}
+
+// ==============================================================================
+// GESTÃO AVANÇADA DE PLANOS (INCLUINDO CARACTERÍSTICAS)
+// ==============================================================================
+
+// Garante que a coluna 'descricao' existe na tabela 'plano' sem estragar os teus dados
+function verificar_e_criar_coluna_descricao() {
+    $db = get_db();
+    try {
+        $db->query("SELECT descricao FROM plano LIMIT 1");
+    } catch (Exception $e) {
+        try {
+            $db->exec("ALTER TABLE plano ADD COLUMN descricao TEXT DEFAULT ''");
+            
+            // Popula os planos com os detalhes originais separados por ponto e vírgula (;)
+            $db->exec("UPDATE plano SET descricao = 'Acesso à sala de musculação;Horário restrito (até às 17h);Balneários e cacifos diários;Acesso à app do ginásio' WHERE id = 1");
+            $db->exec("UPDATE plano SET descricao = 'Horário livre;Acesso à sala de musculação;Acesso a todas as aulas de grupo;Avaliação física mensal' WHERE id = 2");
+            $db->exec("UPDATE plano SET descricao = 'Tudo o que o Plano Base inclui;1 Treino Personalizado por semana;Acesso ao SPA e Sauna;Toalhas incluídas' WHERE id = 3");
+        } catch (Exception $ex) {
+            // Falha segura em caso de execução simultânea
+        }
+    }
+}
+
+// Procura os planos incluindo a nova coluna de descrição
+function get_planos_completo(): array {
+    verificar_e_criar_coluna_descricao();
+    return get_db()->query('SELECT id, nome, preco_mensal, descricao FROM plano ORDER BY id ASC')->fetchAll();
+}
+
+// Atualiza o nome, o preço e as características de um plano
+function atualizar_plano_completo(int $id, string $nome, float $preco_mensal, string $descricao): bool {
+    verificar_e_criar_coluna_descricao();
+    $stmt = get_db()->prepare('UPDATE plano SET nome = ?, preco_mensal = ?, descricao = ? WHERE id = ?');
+    return $stmt->execute([$nome, $preco_mensal, $descricao, $id]);
+}
