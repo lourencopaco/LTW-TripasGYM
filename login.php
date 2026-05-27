@@ -11,19 +11,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user = verificar_login($username, $password);
 
     if ($user) {
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['nome'] = $user['nome'];
-        
-        // GUARDA O STATUS DE ADMIN NA SESSÃO (0 para sócio, 1 para admin)
-        $_SESSION['is_admin'] = (int)($user['is_admin'] ?? 0); 
-        $_SESSION['id_plano'] = $user['id_plano'] ?? null;
+    // Identidade básica
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['nome'] = $user['nome'];
 
-        // REDIRECIONAMENTO INTELIGENTE
-        if ($_SESSION['is_admin'] === 1) {
-            header("Location: admin.php"); // Se for admin, vai para o backstage
-        } else {
-            header("Location: index.php"); // Se for cliente, vai para o site normal
-        }
+    // Nível: 0 = socio, 1 = admin, 2 = instrutor
+    $_SESSION['nivel'] = isset($user['nivel']) ? (int)$user['nivel'] : 0;
+
+    // Compatibilidade: guardar id_plano se existir
+    $_SESSION['id_plano'] = $user['id_plano'] ?? null;
+
+    // is_admin derivado de nivel (mantém compatibilidade com outras partes do código)
+    $_SESSION['is_admin'] = ($_SESSION['nivel'] === 1) ? 1 : 0;
+
+    // Redirecionamento: admins vão para o painel, os restantes para a homepage
+    if ($_SESSION['is_admin'] === 1) {
+      header("Location: admin.php");
+    } else {
+      header("Location: index.php");
+    }
         exit;
     } else {
         $erro = "Utilizador ou senha incorretos.";
