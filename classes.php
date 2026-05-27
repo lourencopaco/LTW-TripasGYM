@@ -126,7 +126,7 @@ try {
         <div class="class-card"><h3>PILATES</h3><img src="assets/images/classes/pilates.png" alt="Pilates"></div>
       <?php else: ?>
         <?php foreach ($modalidades_todas as $mod): ?>
-          <div class="class-card">
+          <a href="modalidade.php?id=<?php echo $mod['id']; ?>" class="class-card" style="text-decoration: none; display: block; color: inherit;">
             <h3><?php echo htmlspecialchars($mod['nome']); ?></h3>
             <img src="<?php echo htmlspecialchars($mod['imagem'] ?? 'assets/images/classes/default.png'); ?>" alt="<?php echo htmlspecialchars($mod['nome']); ?>">
           </div>
