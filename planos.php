@@ -30,16 +30,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     
     if (isset($_POST['cancelar_plano'])) {
-        try {
-            $db = get_db();
-            $stmt = $db->prepare("UPDATE utilizador SET id_plano = NULL WHERE id = ?");
-            $stmt->execute([$user_id]);
-
+        if (cancelar_plano_utilizador($user_id)) {
             $_SESSION['id_plano'] = 0;
             $plano_atual = 0;
-            $mensagem = "A tua subscrição foi cancelada com sucesso. Deixaste de ter um plano ativo.";
-        } catch (Exception $e) {
-            $erro = "Erro ao processar o cancelamento: " . $e->getMessage();
+            $mensagem = "A tua subscrição foi cancelada com sucesso. As tuas inscrições em aulas foram removidas.";
+        } else {
+            $erro = "Erro ao processar o cancelamento do plano e das aulas. Tenta novamente.";
         }
     }
 }
@@ -150,7 +146,7 @@ if ($user_id) {
               <a href="login.php" class="btn-outline btn-full text-center">Fazer Login para Aderir</a>
           <?php elseif ($plano_atual === 1): ?>
               <div class="status-atual">O TEU PLANO ATUAL</div>
-              <form method="POST" onsubmit="return confirm('Tens a certeza que desejas cancelar?');">
+              <form method="POST" onsubmit="return confirm('Tens a certeza que desejas cancelar? As tuas inscrições em aulas também serão removidas.');">
                   <button type="submit" name="cancelar_plano" class="btn-cancelar btn-full">CANCELAR ADESÃO</button>
               </form>
           <?php else: ?>
@@ -185,7 +181,7 @@ if ($user_id) {
               <a href="login.php" class="btn-yellow btn-full text-center">Fazer Login para Aderir</a>
           <?php elseif ($plano_atual === 2): ?>
               <div class="status-atual">O TEU PLANO ATUAL</div>
-              <form method="POST" onsubmit="return confirm('Tens a certeza que desejas cancelar?');">
+              <form method="POST" onsubmit="return confirm('Tens a certeza que desejas cancelar? As tuas inscrições em aulas também serão removidas.');">
                   <button type="submit" name="cancelar_plano" class="btn-cancelar btn-full">CANCELAR ADESÃO</button>
               </form>
           <?php else: ?>
@@ -219,7 +215,7 @@ if ($user_id) {
               <a href="login.php" class="btn-outline btn-full text-center">Fazer Login para Aderir</a>
           <?php elseif ($plano_atual === 3): ?>
               <div class="status-atual">O TEU PLANO ATUAL</div>
-              <form method="POST" onsubmit="return confirm('Tens a certeza que desejas cancelar?');">
+              <form method="POST" onsubmit="return confirm('Tens a certeza que desejas cancelar? As tuas inscrições em aulas também serão removidas.');">
                   <button type="submit" name="cancelar_plano" class="btn-cancelar btn-full">CANCELAR ADESÃO</button>
               </form>
           <?php else: ?>
