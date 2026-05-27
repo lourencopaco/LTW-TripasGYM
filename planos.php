@@ -8,9 +8,6 @@ $erro = "";
 $user_id = $_SESSION['user_id'] ?? null;
 $plano_atual = isset($_SESSION['id_plano']) ? (int)$_SESSION['id_plano'] : 0;
 
-// ==========================================
-// LÓGICA DE GESTÃO DO PLANO (ADERIR / CANCELAR)
-// ==========================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$user_id) {
         header("Location: login.php");
@@ -47,9 +44,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// ==========================================
-// CAPTURAR OS PLANOS COMPLETOS DA BD
-// ==========================================
 $planos_db = [];
 try {
     $planos_db = get_planos_completo();
@@ -62,7 +56,6 @@ foreach ($planos_db as $p) {
     $planos[$p['id']] = $p;
 }
 
-// Mapeamento dinâmico de variáveis
 $p1_nome = $planos[1]['nome'] ?? 'Plano Low Cost';
 $p1_preco = isset($planos[1]['preco_mensal']) ? number_format($planos[1]['preco_mensal'], 0, ',', '.') : '19';
 
@@ -72,7 +65,6 @@ $p2_preco = isset($planos[2]['preco_mensal']) ? number_format($planos[2]['preco_
 $p3_nome = $planos[3]['nome'] ?? 'Plano Premium';
 $p3_preco = isset($planos[3]['preco_mensal']) ? number_format($planos[3]['preco_mensal'], 0, ',', '.') : '49';
 
-// Foto do cabeçalho
 $foto_header = "";
 if ($user_id) {
     $dados_header = get_utilizador_by_id($user_id);
@@ -103,7 +95,6 @@ if ($user_id) {
         <li><a href="index.php#sobre">SOBRE NÓS</a></li>
         <li><a href="classes.php">AULAS</a></li>
         <li><a href="planos.php" class="nav-active">PLANOS</a></li>
-        <li><a href="index.php#horarios">HORÁRIOS</a></li>
         <li><a href="index.php#contactos">CONTACTOS</a></li>
         <?php if ($user_id): ?>
           <li class="nav-item-avatar">
@@ -252,16 +243,23 @@ if ($user_id) {
         </div>
         <div class="footer-column">
           <h3>LINKS ÚTEIS</h3>
-          <ul><li><a href="classes.php">• Aulas</a></li></ul>
+          <ul>
+            <li><a href="index.php#sobre">• Sobre Nós</a></li>
+            <li><a href="classes.php">• Aulas</a></li>
+        </ul>
         </div>
         <div class="footer-column">
           <h3>CONTACTOS</h3>
           <ul class="contact-info">
-            <li>📍 Rua do Porto, 123</li>
-            <li>📞 +351 912 336 678</li>
-            <li>✉️ info@tripasgym.pt</li>
+            <li><span class="contact-icon">📍</span> Rua do Porto, 123</li>
+            <li><span class="contact-icon">🌐</span> Porto, Portugal</li>
+            <li><span class="contact-icon">📞</span> +351 912 336 678</li>
+            <li><span class="contact-icon">✉️</span> info@tripasgym.pt</li>
           </ul>
         </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 TripasGYM. Todos os direitos reservados.
       </div>
     </div>
   </footer>

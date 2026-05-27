@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// 1. TRANCA DE SEGURANÇA
 if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== 1) {
     header("Location: login.php");
     exit;
@@ -11,12 +10,10 @@ require_once 'Database.inc.php';
 $db = get_db();
 $mensagem = "";
 
-// GARANTE QUE AS COLUNAS EXISTEM NA BASE DE DADOS ANTES DE FAZER QUALQUER COISA
 if (function_exists('verificar_e_criar_sistema_treinadores')) {
     verificar_e_criar_sistema_treinadores();
 }
 
-// 2. LÓGICA PARA APAGAR UTILIZADOR
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_apagar'])) {
     $id_apagar = (int)$_POST['id_utilizador'];
     try {
@@ -27,16 +24,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_apagar'])) {
     }
 }
 
-// 3. LÓGICA PARA PROMOVER / DESPROMOVER A TREINADOR
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_toggle_instrutor'])) {
     $id_user = (int)$_POST['id_utilizador'];
     $status_atual = (int)$_POST['status_atual'];
     
-    // Inverte o estado
     $novo_status = ($status_atual === 1) ? 0 : 1;
     
     try {
-        // Usa a nova função que sincroniza as tabelas em vez do UPDATE simples
         alterar_estatuto_treinador($id_user, $novo_status);
         
         $mensagem = ($novo_status === 1) 
@@ -47,8 +41,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_toggle_instrutor'
     }
 }
 
-// 4. BUSCAR TODOS OS UTILIZADORES
-// CORRIGIDO: Coluna is_treinador adicionada ao SELECT corretamente
 $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plano, is_treinador FROM utilizador WHERE is_admin = 0 ORDER BY id DESC")->fetchAll();
 ?>
 <!DOCTYPE html>

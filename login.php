@@ -17,13 +17,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $_SESSION['is_treinador'] = isset($user['is_treinador']) ? (int)$user['is_treinador'] : 0;
       $_SESSION['id_plano'] = $user['id_plano'];
 
-      // Redirecionamento baseado no cargo (Role-based Routing)
       if ($_SESSION['is_admin'] === 1) {
         header("Location: admin.php");
-    } elseif ($_SESSION['is_treinador'] === 1) {
-        header("Location: treinador.php"); // Envia para o painel do treinador
-    } else {
-        header("Location: index.php"); // Membro comum vai para a Home
+      } elseif ($_SESSION['is_treinador'] === 1) {
+        header("Location: treinador.php");
+      } else {
+        header("Location: index.php");
       }
       exit;
     } else {
@@ -52,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <h2 class="login-title">LOGIN SÓCIO</h2>
       
       <?php if ($erro): ?>
-        <p style="color: red; text-align: center; margin-bottom: 15px;"><?php echo $erro; ?></p>
+        <p class="msg-erro"><?php echo $erro; ?></p>
       <?php endif; ?>
 
       <form method="POST" action="login.php">
@@ -64,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         <button type="submit" class="btn-yellow btn-full">ENTRAR</button>
       </form>
-      <p class="login-footer">Ainda não tens conta? <a href="registo.php" style="color: var(--color-primary); font-weight: bold;">Regista-te aqui</a></p>
+      <p class="login-footer">Ainda não tens conta? <a href="registo.php" class="link-destaque">Regista-te aqui</a></p>
       <p class="login-footer"><a href="index.php" class="link-back">Voltar ao início</a></p>
     </div>
   </main>

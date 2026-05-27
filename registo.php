@@ -10,13 +10,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $nome = $_POST['nome'] ?? '';
     $username = $_POST['username'] ?? '';
     $email = $_POST['email'] ?? '';
-    $telemovel = $_POST['telemovel'] ?? '';
+    $telemovel = trim($_POST['telemovel'] ?? '');
     $data_nasc = $_POST['data_nasc'] ?? '';
     $password = $_POST['password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
 
     if ($password !== $confirm_password) {
         $erro = "As senhas não coincidem!";
+    } elseif (!preg_match('/^[0-9]{9}$/', $telemovel)) {
+        $erro = "O número de telemóvel deve conter exatamente 9 dígitos numéricos.";
+    } elseif (strlen($password) < 8) {
+        $erro = "A senha deve ter pelo menos 8 caracteres.";
+    } elseif (!preg_match('/[A-Z]/', $password)) {
+        $erro = "A senha deve conter pelo menos uma letra maiúscula.";
+    } elseif (!preg_match('/[a-z]/', $password)) {
+        $erro = "A senha deve conter pelo menos uma letra minúscula.";
+    } elseif (!preg_match('/[0-9]/', $password)) {
+        $erro = "A senha deve conter pelo menos um número.";
+    } elseif (!preg_match('/[^a-zA-Z0-9]/', $password)) {
+        $erro = "A senha deve conter pelo menos um caractere especial (ex: ! @ # $ % & *).";
     } else {
         $stmt_check = $db->prepare("SELECT id FROM utilizador WHERE email = ? OR username = ?");
         $stmt_check->execute([$email, $username]);
@@ -75,13 +87,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       
       <?php if(!empty($sucesso)): ?>
         <p class="msg-sucesso"><?php echo $sucesso; ?></p>
-        <p style="text-align: center;">
+        <p class="registo-sucesso-wrapper">
             <a href="login.php" class="btn-yellow btn-small">Ir para o Login</a>
         </p>
       <?php else: ?>
 
       <form action="registo.php" method="POST">
-        <fieldset class="form-grid" style="border: none; padding: 0; margin: 0;">
+        <fieldset class="form-grid fieldset-reset">
             
             <p>
                 <label for="nome" class="form-label">Nome Completo</label>
@@ -100,7 +112,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             <p>
                 <label for="telemovel" class="form-label">Telemóvel</label>
-                <input type="tel" id="telemovel" name="telemovel" placeholder="912345678" required>
+                <input type="tel" id="telemovel" name="telemovel" placeholder="912345678" required pattern="[0-9]{9}" title="O número de telemóvel deve conter exatamente 9 dígitos.">
             </p>
 
             <p>
@@ -111,7 +123,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <p class="hide-mobile"></p>
 
             <p>
-                <label for="password" class="form-label">Senha</label>
+                <label for="password" class="form-label">Senha <small class="form-registo-hint">(Mín. 8 car., 1 maiúscula, 1 número, 1 símbolo)</small></label>
                 <input type="password" id="password" name="password" placeholder="********" required>
             </p>
 

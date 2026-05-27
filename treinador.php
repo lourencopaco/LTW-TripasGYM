@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// 1. TRANCA DE SEGURANÇA: Só deixa passar Treinadores com sessão ativa
 if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_treinador']) || $_SESSION['is_treinador'] !== 1) {
     header("Location: login.php");
     exit;
@@ -9,7 +8,6 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_treinador']) || $_SESSI
 
 require_once 'Database.inc.php';
 
-// 2. BUSCAR AS AULAS DO TREINADOR LOGADO
 $id_utilizador_logado = (int)$_SESSION['user_id'];
 $minhas_aulas = get_aulas_por_treinador($id_utilizador_logado);
 ?>
@@ -39,10 +37,10 @@ $minhas_aulas = get_aulas_por_treinador($id_utilizador_logado);
         </aside>
 
         <main class="trainer-main">
-            <header class="trainer-header">
+            <div class="trainer-header">
                 <h1>Olá, Coach <?php echo htmlspecialchars($_SESSION['nome']); ?>!</h1>
                 <p>Aqui podes monitorizar as tuas aulas de grupo e consultar a lista de presenças dos teus alunos.</p>
-            </header>
+            </div>
 
             <section class="trainer-section">
                 <h2 class="section-title">O Teu Calendário de Aulas</h2>

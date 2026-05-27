@@ -8,18 +8,19 @@ $id_plano = $_SESSION['id_plano'] ?? null;
 $mensagem = "";
 $erro = "";
 
-// ==========================================
-// LÓGICA DE INSCRIÇÃO NAS AULAS
-// ==========================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user_id) {
     if (isset($_POST['inscrever'])) {
         $id_aula = (int)$_POST['id_aula'];
         
         if ($id_plano > 0) {
-            if (inscrever_em_aula($user_id, $id_aula)) {
-                $mensagem = "Inscrição confirmada com sucesso!";
+            if (verificar_conflito_horario($user_id, $id_aula)) {
+                $erro = "Não podes inscrever-te nesta aula porque tens outra marcação com menos de 1 hora de intervalo.";
             } else {
-                $erro = "Não foi possível inscrever. A aula pode estar cheia ou já estás inscrito.";
+                if (inscrever_em_aula($user_id, $id_aula)) {
+                    $mensagem = "Inscrição confirmada com sucesso!";
+                } else {
+                    $erro = "Não foi possível inscrever. A aula pode estar cheia ou já estás inscrito.";
+                }
             }
         } else {
             $erro = "Precisas de ter um plano ativo para te poderes inscrever nas aulas!";
@@ -34,9 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user_id) {
     }
 }
 
-// ==========================================
-// BUSCAR DADOS À BASE DE DADOS
-// ==========================================
 $aulas = get_aulas(); 
 $minhas_inscricoes = [];
 
@@ -85,7 +83,6 @@ try {
         <li><a href="index.php#sobre">SOBRE NÓS</a></li>
         <li><a href="classes.php" class="nav-active">AULAS</a></li>
         <li><a href="planos.php">PLANOS</a></li>
-        <li><a href="index.php#horarios">HORÁRIOS</a></li>
         <li><a href="index.php#contactos">CONTACTOS</a></li>
     
         <?php if ($user_id): ?>

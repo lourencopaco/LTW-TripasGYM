@@ -10,11 +10,9 @@ require_once 'Database.inc.php';
 $db = get_db();
 $mensagem = "";
 
-// 1. LÓGICA PARA APAGAR AULA
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_apagar_aula'])) {
     $id_aula = (int)$_POST['id_aula'];
     try {
-        // Primeiro, apaga as inscrições dessa aula para não dar erro de "foreign key"
         $db->prepare('DELETE FROM inscricao WHERE id_aula = ?')->execute([$id_aula]);
         $db->prepare('DELETE FROM aula WHERE id = ?')->execute([$id_aula]);
         $mensagem = "Aula apagada com sucesso!";
@@ -23,30 +21,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_apagar_aula'])) {
     }
 }
 
-// 2. LÓGICA PARA CRIAR NOVA AULA
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_criar_aula'])) {
     $id_mod = (int)$_POST['modalidade'];
-    $id_ins = (int)$_POST['id_instrutor']; // Captura o ID do Instrutor escolhido
+    $id_ins = (int)$_POST['id_instrutor']; 
     $dia = $_POST['dia'];
     $hora = $_POST['hora'];
     $cap = (int)$_POST['capacidade'];
 
     try {
-        // Query de inserção segura
         $stmt = $db->prepare('INSERT INTO aula (id_modalidade, id_instrutor, dia_semana, hora_inicio, capacidade_max) VALUES (?, ?, ?, ?, ?)');
         $stmt->execute([$id_mod, $id_ins, $dia, $hora, $cap]);
         $mensagem = "Nova aula adicionada ao calendário com o treinador atribuído!";
     } catch (Exception $e) {
-        // Exibe o erro detalhado caso ainda falte alguma associação estrutural
         $mensagem = "Erro na Base de Dados: " . $e->getMessage();
     }
 }
 
-// 3. BUSCAR DADOS REAIS PARA EXIBIR
 $aulas = get_aulas(); 
 $modalidades = get_modalidades(); 
 
-// CORREÇÃO AQUI: Procurar APENAS os utilizadores reais que tu ativaste como Treinador
 $lista_instrutores = $db->query("
     SELECT instrutor.id, utilizador.nome 
     FROM instrutor 
@@ -55,7 +48,6 @@ $lista_instrutores = $db->query("
     ORDER BY utilizador.nome ASC
 ")->fetchAll();
 
-// Utilitário rápido para formatar dias da semana
 $dias_semana = [
     'Segunda' => 'Segunda-feira',
     'Terca' => 'Terça-feira',

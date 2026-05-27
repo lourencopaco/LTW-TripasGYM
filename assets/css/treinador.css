@@ -1,7 +1,3 @@
-/* ==============================================================================
-   ESTILOS EXCLUSIVOS PARA O PAINEL DO TREINADOR (COMPLETAMENTE RESPONSIVO)
-   ============================================================================== */
-
 .trainer-body {
     margin: 0;
     font-family: Arial, sans-serif;
@@ -13,7 +9,6 @@
     min-height: 100vh;
 }
 
-/* Sidebar do Treinador */
 .trainer-sidebar {
     width: 260px;
     background-color: #111e47;
@@ -22,6 +17,7 @@
     position: fixed;
     height: 100vh;
     box-sizing: border-box;
+    z-index: 100;
 }
 
 .trainer-sidebar .logo-box {
@@ -73,7 +69,6 @@
     padding-top: 20px;
 }
 
-/* Área de Conteúdo Principal */
 .trainer-main {
     margin-left: 260px;
     width: calc(100% - 260px);
@@ -96,7 +91,6 @@
     margin: 0;
 }
 
-/* Blocos de Informação */
 .trainer-section {
     background: #ffffff;
     border-radius: 8px;
@@ -114,10 +108,15 @@
     padding-left: 10px;
 }
 
-/* Tabelas */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
 .trainer-table {
     width: 100%;
     border-collapse: collapse;
+    min-width: 600px; 
 }
 
 .trainer-table th {
@@ -145,7 +144,6 @@
     font-weight: bold;
 }
 
-/* Sub-lista de Alunos */
 .alunos-list {
     margin: 0;
     padding-left: 20px;
@@ -165,9 +163,6 @@
     text-align: center;
 }
 
-/* ==============================================================================
-   RESPONSIVIDADE (MOBILE / TABLET)
-   ============================================================================== */
 @media (max-width: 900px) {
     .trainer-container {
         flex-direction: column;
@@ -176,8 +171,9 @@
     .trainer-sidebar {
         width: 100%;
         height: auto;
-        position: static;
+        position: relative !important; 
         padding: 15px;
+        z-index: 10;
     }
 
     .trainer-sidebar .logo-box {
@@ -210,9 +206,12 @@
         padding: 20px;
     }
 
-    /* Transformar tabela em blocos verticais no telemóvel */
+    .trainer-table {
+        min-width: 100%;
+    }
+
     .trainer-table thead {
-        display: none;
+        display: none; 
     }
 
     .trainer-table tr {
@@ -225,21 +224,44 @@
     }
 
     .trainer-table td {
-        display: block;
-        text-align: right;
-        padding: 8px 0;
+        display: flex; 
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
         border-bottom: 1px dashed #eee;
+        text-align: right;
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .trainer-table td::before {
         content: attr(data-label);
-        float: left;
         font-weight: bold;
         color: #111e47;
+        padding-right: 15px;
+        text-align: left;
+        flex-shrink: 0;
+    }
+
+    .trainer-table td[data-label="Alunos:"] {
+        flex-direction: column; 
+        align-items: flex-start; 
+        text-align: left;
+    }
+
+    .trainer-table td[data-label="Alunos:"]::before {
+        padding-right: 0;
+        padding-bottom: 10px; 
     }
 
     .trainer-table td:last-child {
         border-bottom: none;
-        text-align: left;
+    }
+
+    .alunos-list {
+        width: 100%;
+        padding-left: 15px; 
+        margin: 0;
+        box-sizing: border-box;
     }
 }

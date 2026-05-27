@@ -1,8 +1,3 @@
-/* ==============================================================================
-   ESTILOS EXCLUSIVOS PARA A GESTÃO DE MEMBROS (PAINEL ADMIN)
-   ============================================================================== */
-
-/* Mensagem de sucesso ao apagar/atualizar utilizador */
 .alert-success-membro {
     background-color: #d4edda;
     color: #155724;
@@ -13,12 +8,10 @@
     font-weight: bold;
 }
 
-/* Texto secundário do @username */
 .username-small {
     color: #888;
 }
 
-/* Badge de Estatuto: Sócio */
 .badge-socio {
     background-color: #d4edda;
     color: #155724;
@@ -29,7 +22,6 @@
     display: inline-block;
 }
 
-/* Badge de Estatuto: Membro (Sem plano) */
 .badge-membro {
     background-color: #e2e3e5;
     color: #383d41;
@@ -40,7 +32,6 @@
     display: inline-block;
 }
 
-/* Botão vermelho de Apagar Utilizador */
 .btn-delete-membro {
     background-color: #d9534f;
     color: white;
@@ -56,11 +47,6 @@
     background-color: #c9302c;
 }
 
-/* ==============================================================================
-   ESTILOS PARA A GESTÃO DE TREINADORES (TOGGLE)
-   ============================================================================== */
-
-/* Emblema visual de Treinador */
 .badge-treinador {
     background-color: #007bff;
     color: white;
@@ -72,14 +58,12 @@
     display: inline-block;
 }
 
-/* Contentor flexível para alinhar os botões de ação lado a lado */
 .action-buttons-container {
     display: flex;
     gap: 8px;
     align-items: center;
 }
 
-/* Botão Verde: Promover a Treinador */
 .btn-toggle-treinador-add {
     background-color: #28a745;
     color: white;
@@ -96,7 +80,6 @@
     background-color: #218838;
 }
 
-/* Botão Cinzento: Remover Treinador */
 .btn-toggle-treinador-remove {
     background-color: #6c757d;
     color: white;

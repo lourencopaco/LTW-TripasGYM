@@ -103,3 +103,19 @@
     display: none;
   }
 }
+
+.fieldset-reset {
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.registo-sucesso-wrapper {
+    text-align: center;
+}
+
+.form-registo-hint {
+    color: #bbb;
+    font-weight: normal;
+    font-size: 0.75rem;
+}
