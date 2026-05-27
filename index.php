@@ -47,8 +47,14 @@ try {
                   <img src="<?php echo htmlspecialchars($foto_header); ?>" alt="O Meu Perfil" class="nav-avatar-img">
               <?php else: ?>
                   <div class="nav-avatar-placeholder">👤</div>
-              <?php endif; ?>
-          </a>
+              <?php endif; ?> 
+          </a> 
+
+          <?php if (isset($_SESSION['nivel']) && $_SESSION['nivel'] == 2): ?>
+          <li><a href="instrutor.php" style="color: var(--color-accent); font-weight: bold;">ÁREA INSTRUTOR</a></li>
+      <?php endif; ?>
+      <li class="nav-item-avatar">
+          </li>
       </li>
       <li><a href="logout.php" class="nav-logout">SAIR</a></li>
     <?php else: ?>
