@@ -1,6 +1,3 @@
-/* =========================================
-   ESTRUTURA BASE (Forçar o footer para o fundo)
-   ========================================= */
 html, body {
   height: 100%;
   margin: 0;
@@ -9,11 +6,11 @@ html, body {
 body {
   display: flex;
   flex-direction: column;
-  min-height: 100vh; /* Ocupa sempre 100% da altura do ecrã */
+  min-height: 100vh; 
 }
 
 main {
-  flex: 1; /* Faz com que o main estique e empurre o footer para baixo */
+  flex: 1; 
 }
 
 header {
@@ -29,7 +26,7 @@ nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap; /* Essencial para o menu cair para a linha de baixo */
+  flex-wrap: wrap; 
 }
 
 .logo {
@@ -52,11 +49,6 @@ nav {
   color: var(--color-accent);
 }
 
-/* =========================================
-   MENU GLOBAL (SEMPRE ESCONDIDO ATRÁS DO BOTÃO)
-   ========================================= */
-
-/* O botão dos 3 pontos aparece SEMPRE (PC, Tablet e Telemóvel) */
 .menu-toggle {
   display: block; 
   color: white;
@@ -66,7 +58,6 @@ nav {
   padding: 5px 10px;
 }
 
-/* Esconde a lista de links por defeito em QUALQUER tamanho de ecrã */
 nav ul {
   display: none; 
   flex-direction: column;
@@ -80,7 +71,6 @@ nav ul {
   list-style: none;
 }
 
-/* Classe ativada pelo JavaScript para abrir o menu com um clique */
 nav ul.menu-aberto {
   display: flex;
 }
@@ -109,13 +99,10 @@ nav ul li a:hover {
   color: var(--color-accent) !important;
 }
 
-/* =========================================
-   AVATAR (PERFIL)
-   ========================================= */
 .nav-item-avatar {
   display: flex;
   align-items: center;
-  justify-content: center; /* Centrar o avatar dentro do novo menu */
+  justify-content: center; 
 }
 
 .nav-avatar-link {
@@ -156,9 +143,6 @@ nav ul li a:hover {
   color: #000;
 }
 
-/* =========================================
-   CONTEÚDO E FOOTER
-   ========================================= */
 .page-content {
   padding: 60px 0;
 }
@@ -258,24 +242,18 @@ footer {
   letter-spacing: 1px;
 }
 
-/* =========================================
-   RESPONSIVIDADE: MOBILE & TABLETS (SITE PÚBLICO)
-   ========================================= */
 @media (max-width: 768px) {
-    /* Faz o Footer empilhar os blocos e centrar o texto */
     .footer-grid {
         display: grid;
-        grid-template-columns: 1fr; /* 1 única coluna */
+        grid-template-columns: 1fr; 
         gap: 40px;
         text-align: center;
     }
 
-    /* Centrar os ícones e contactos no mobile */
     .contact-info li {
         justify-content: center;
     }
 
-    /* Ajustar a grelha de horários da homepage para não sair do ecrã */
     .schedule-section table {
         display: block;
         overflow-x: auto;
@@ -283,33 +261,129 @@ footer {
     }
 }
 
-/* =========================================
-   PÁGINA DE AULAS (Grelhas, Cartões e Alertas)
-   ========================================= */
-.schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 30px; }
-.aula-card { background: #f8f9fa; border-radius: 8px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; border: 1px solid #eaeaea; }
-.aula-card h3 { color: #111e47; margin-top: 0; font-size: 22px; text-transform: uppercase; }
-.aula-info { margin: 10px 0; color: #555; font-size: 15px; }
-.aula-info strong { color: #333; }
+.schedule-grid { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+  gap: 20px; 
+  margin-top: 30px; 
+}
 
-.vagas-info { display: inline-block; background: #eee; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-bottom: 15px; }
-.vagas-cheio { background: #ffebeb; color: #d9534f; }
-.vagas-livres { background: #e8f5e9; color: #5cb85c; }
+.aula-card { 
+  background: #f8f9fa; 
+  border-radius: 8px; 
+  padding: 20px; 
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
+  text-align: center; 
+  border: 1px solid #eaeaea; 
+}
 
-.alert-box { padding: 15px; text-align: center; border-radius: 5px; font-weight: bold; margin-bottom: 20px; }
-.alert-box.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-.alert-box.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+.aula-card h3 { 
+  color: #111e47; 
+  margin-top: 0; 
+  font-size: 22px; 
+  text-transform: uppercase; 
+}
 
-/* Utilitários de Margem e Texto (Substituem os styles inlines) */
-.mt-20 { margin-top: 20px; }
-.mt-60 { margin-top: 60px; }
-.m-0 { margin: 0; }
-.fs-28 { font-size: 28px; }
-.text-center-muted { text-align: center; width: 100%; color: #777; }
+.aula-info { 
+  margin: 10px 0; 
+  color: #555; 
+  font-size: 15px; 
+}
 
-/* Modificadores de Botões (Substituem os styles inlines) */
-.btn-small-full { padding: 10px 20px; font-size: 13px; width: 100%; box-sizing: border-box; cursor: pointer; border: none; }
-.btn-small-inline { padding: 10px 20px; font-size: 13px; display: inline-block; text-decoration: none; border: none; }
-.btn-dark { background: #111e47; color: white; border-radius: 4px; }
-.btn-dark:hover { background: #0a122c; }
-.btn-disabled { background: #ccc; color: #666; cursor: not-allowed; border-radius: 4px; }
+.aula-info strong { 
+  color: #333; 
+}
+
+.vagas-info { 
+  display: inline-block; 
+  background: #eee; 
+  padding: 4px 10px; 
+  border-radius: 20px; 
+  font-size: 13px; 
+  font-weight: bold; 
+  margin-bottom: 15px; 
+}
+
+.vagas-cheio { 
+  background: #ffebeb; 
+  color: #d9534f; 
+}
+.vagas-livres { 
+  background: #e8f5e9; 
+  color: #5cb85c; 
+}
+
+.alert-box { 
+  padding: 15px; 
+  text-align: center; 
+  border-radius: 5px; 
+  font-weight: bold; 
+  margin-bottom: 20px; 
+}
+.alert-box.success { 
+  background-color: #d4edda; 
+  color: #155724; 
+  border: 1px solid #c3e6cb; 
+}
+
+.alert-box.error { 
+  background-color: #f8d7da; 
+  color: #721c24; 
+  border: 1px solid #f5c6cb; 
+}
+
+.mt-20 { 
+  margin-top: 20px; 
+}
+
+.mt-60 { 
+  margin-top: 60px; 
+}
+
+.m-0 { 
+  margin: 0; 
+}
+
+.fs-28 { 
+  font-size: 28px; 
+}
+
+.text-center-muted { 
+  text-align: center; 
+  width: 100%; 
+  color: #777; 
+}
+
+.btn-small-full { 
+  padding: 10px 20px; 
+  font-size: 13px; 
+  width: 100%; 
+  box-sizing: border-box; 
+  cursor: pointer; 
+  border: none; 
+}
+
+.btn-small-inline { 
+  padding: 10px 20px; 
+  font-size: 13px; 
+  display: inline-block; 
+  text-decoration: none; 
+  border: none; 
+}
+
+.btn-dark { 
+  background: #111e47; 
+  color: white; 
+  border-radius: 4px; 
+}
+
+.btn-dark:hover { 
+  background: #0a122c; 
+}
+
+.btn-disabled { 
+  background: #ccc; 
+  color: #666; 
+  cursor: not-allowed; 
+  border-radius: 4px; 
+}

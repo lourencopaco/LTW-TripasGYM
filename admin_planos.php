@@ -1,19 +1,16 @@
 <?php
 session_start();
 
-// 1. TRANCA DE SEGURANÇA
 if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== 1) {
     header("Location: login.php");
     exit;
 }
 
-// 2. IMPORTAR A BASE DE DADOS
 require_once 'Database.inc.php';
 
 $sucesso = "";
 $erro = "";
 
-// 3. PROCESSAR ATUALIZAÇÃO DO PLANO
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_editar_plano'])) {
     $id_plano = (int)$_POST['id_plano'];
     $nome_plano = trim($_POST['nome']);
@@ -31,7 +28,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_editar_plano'])) 
     }
 }
 
-// 4. CAPTURAR OS DADOS REAIS COMPLETOS
 $lista_planos = get_planos_completo(); 
 $lista_socios = get_socios_com_planos();
 ?>

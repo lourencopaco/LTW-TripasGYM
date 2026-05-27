@@ -11,13 +11,11 @@ $db = get_db();
 $mensagem = "";
 $erro = "";
 
-// LÓGICA PARA ADICIONAR MODALIDADE COM IMAGEM
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_criar_modalidade'])) {
     $nome_modalidade = trim($_POST['nome_modalidade']);
     $destaque = isset($_POST['destaque']) ? 1 : 0;
     
-    // Lógica de Upload da Imagem
-    $caminho_imagem = 'assets/images/classes/default.png'; // Imagem por defeito
+    $caminho_imagem = 'assets/images/classes/default.png';
     
     if (isset($_FILES['imagem_mod']) && $_FILES['imagem_mod']['error'] === UPLOAD_ERR_OK) {
         $pasta_destino = 'assets/images/classes/';
@@ -47,7 +45,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_criar_modalidade'
     }
 }
 
-// LÓGICA PARA APAGAR MODALIDADE
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_apagar_modalidade'])) {
     $id_modalidade = (int)$_POST['id_modalidade'];
     try {
@@ -71,7 +68,8 @@ $modalidades = get_modalidades();
     <title>Gerir Modalidades — TripasGYM Admin</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/admin.css">
-    <link rel="stylesheet" href="assets/css/admin_modalidades.css"> </head>
+    <link rel="stylesheet" href="assets/css/admin_modalidades.css"> 
+</head>
 <body class="admin-body">
 
     <div class="admin-container">

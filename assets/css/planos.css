@@ -1,15 +1,12 @@
-/* =========================================
-   CORREÇÃO GLOBAL DE FLUXO (ANTI-SOBREPOSIÇÃO)
-   ========================================= */
 body {
-  height: auto !important; /* Liberta o body para crescer além do ecrã no telemóvel */
+  height: auto !important; 
 }
 
 .planos-container {
   padding: 60px 20px;
   background-color: #f9f9f9;
   min-height: calc(100vh - 90px);
-  display: block; /* Garante que o container se comporta como bloco puro */
+  display: block; 
 }
 
 .planos-header {
@@ -29,9 +26,6 @@ body {
   font-size: 1.1rem;
 }
 
-/* =========================================
-   GRELHA DE CARTÕES (DESKTOP)
-   ========================================= */
 .pricing-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -58,7 +52,6 @@ body {
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
 }
 
-/* Estado do plano atual do utilizador */
 .card-ativo {
   border: 2px dashed #28a745;
   box-shadow: 0 10px 25px rgba(40, 167, 69, 0.1);
@@ -137,9 +130,6 @@ body {
   margin-right: 10px;
 }
 
-/* =========================================
-   BOTÕES E COMPONENTES DE AÇÃO
-   ========================================= */
 .acoes-plano {
   margin-top: auto;
 }
@@ -184,7 +174,6 @@ body {
   background-color: #bd2130;
 }
 
-/* Mensagens de feedback */
 .msg-box {
   padding: 15px;
   border-radius: 5px;
@@ -206,16 +195,13 @@ body {
   border: 1px solid #f5c6cb; 
 }
 
-/* =========================================
-   RESPONSIVIDADE COMPLETA (TELEMÓVEL)
-   ========================================= */
 @media (max-width: 900px) {
   .planos-container {
-    padding: 30px 10px 80px 10px; /* Margem extra no fundo para isolar do footer */
+    padding: 30px 10px 80px 10px; 
   }
 
   .pricing-grid {
-    grid-template-columns: 1fr; /* Desenha um plano por linha */
+    grid-template-columns: 1fr; 
     gap: 35px;
     padding: 0 10px;
   }
@@ -224,7 +210,6 @@ body {
     padding: 30px 20px;
   }
 
-  /* Desativa os efeitos de aumento 3D para não quebrar o alinhamento vertical */
   .card-destaque {
     transform: scale(1) !important;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);

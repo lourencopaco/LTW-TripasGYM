@@ -11,47 +11,89 @@ $user_id = $_SESSION['user_id'];
 $erro = "";
 $sucesso = "";
 
-// ==========================================
-// U - UPDATE (ATUALIZAR PERFIL E FOTO)
-// ==========================================
+$dados_user = get_utilizador_by_id($user_id);
+
+if (!$dados_user) {
+    session_destroy();
+    header("Location: index.php");
+    exit;
+}
+
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
     $novo_nome = trim($_POST['nome']);
     $novo_email = trim($_POST['email']);
+    $novo_telemovel = trim($_POST['telemovel'] ?? '');
+    $nova_password = $_POST['password'] ?? '';
+    $confirmar_password = $_POST['confirmar_password'] ?? '';
     
-    $dados_atuais = get_utilizador_by_id($user_id);
-    $caminho_foto = $dados_atuais['foto'] ?? null;
+    $caminho_foto = $dados_user['foto'] ?? null;
 
     if (empty($novo_nome) || empty($novo_email)) {
         $erro = "Por favor, preenche o nome e o e-mail.";
+    } elseif (!filter_var($novo_email, FILTER_VALIDATE_EMAIL)) {
+        $erro = "Por favor, introduz um endereço de e-mail válido.";
+    } elseif (!empty($novo_telemovel) && !preg_match('/^[0-9]{9}$/', $novo_telemovel)) {
+        $erro = "O número de telemóvel deve conter exatamente 9 dígitos numéricos.";
     } else {
-        if (isset($_FILES['foto']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
-            $pasta_destino = 'uploads/perfis/';
-            if (!is_dir($pasta_destino)) {
-                mkdir($pasta_destino, 0777, true);
+        if (!empty($nova_password) || !empty($confirmar_password)) {
+            if ($nova_password !== $confirmar_password) {
+                $erro = "As palavras-passe introduzidas não coincidem.";
+            } elseif (strlen($nova_password) < 8) {
+                $erro = "A nova palavra-passe deve ter pelo menos 8 caracteres.";
+            } elseif (!preg_match('/[A-Z]/', $nova_password)) {
+                $erro = "A nova palavra-passe deve conter pelo menos uma letra maiúscula.";
+            } elseif (!preg_match('/[a-z]/', $nova_password)) {
+                $erro = "A nova palavra-passe deve conter pelo menos uma letra minúscula.";
+            } elseif (!preg_match('/[0-9]/', $nova_password)) {
+                $erro = "A nova palavra-passe deve conter pelo menos um número.";
+            } elseif (!preg_match('/[^a-zA-Z0-9]/', $nova_password)) {
+                $erro = "A nova palavra-passe deve conter pelo menos um caractere especial (ex: ! @ # $ % & *).";
             }
+        }
 
-            $extensao = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
-            $extensoes_permitidas = ['jpg', 'jpeg', 'png', 'gif'];
-
-            if (in_array($extensao, $extensoes_permitidas)) {
-                $novo_nome_foto = 'user_' . $user_id . '_' . time() . '.' . $extensao;
-                $destino_final = $pasta_destino . $novo_nome_foto;
-
-                if (move_uploaded_file($_FILES['foto']['tmp_name'], $destino_final)) {
-                    $caminho_foto = $destino_final;
-                } else {
-                    $erro = "Erro ao guardar a imagem no servidor.";
+        if (empty($erro)) {
+            if (isset($_FILES['foto']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
+                $pasta_destino = 'uploads/perfis/';
+                if (!is_dir($pasta_destino)) {
+                    mkdir($pasta_destino, 0777, true);
                 }
-            } else {
-                $erro = "Formato inválido. Usa apenas JPG, PNG ou GIF.";
+
+                $extensao = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
+                $extensoes_permitidas = ['jpg', 'jpeg', 'png', 'gif'];
+
+                if (in_array($extensao, $extensoes_permitidas)) {
+                    $novo_nome_foto = 'user_' . $user_id . '_' . time() . '.' . $extensao;
+                    $destino_final = $pasta_destino . $novo_nome_foto;
+
+                    if (move_uploaded_file($_FILES['foto']['tmp_name'], $destino_final)) {
+                        $caminho_foto = $destino_final;
+                    } else {
+                        $erro = "Erro ao guardar a imagem no servidor.";
+                    }
+                } else {
+                    $erro = "Formato inválido. Usa apenas JPG, PNG ou GIF.";
+                }
             }
         }
 
         if (empty($erro)) {
             try {
-                atualizar_utilizador($user_id, $novo_nome, $novo_email, $caminho_foto);
+                $db = get_db();
+                $stmt = $db->prepare('UPDATE utilizador SET nome = ?, email = ?, telemovel = ?, foto = ? WHERE id = ?');
+                $stmt->execute([$novo_nome, $novo_email, $novo_telemovel, $caminho_foto, $user_id]);
+
+                if (!empty($nova_password)) {
+                    $hash = password_hash($nova_password, PASSWORD_BCRYPT);
+                    $stmt_pass = $db->prepare('UPDATE utilizador SET password = ? WHERE id = ?');
+                    $stmt_pass->execute([$hash, $user_id]);
+                }
+
                 $sucesso = "Perfil atualizado com sucesso!";
                 $_SESSION['nome'] = $novo_nome; 
+                $dados_user['nome'] = $novo_nome;
+                $dados_user['email'] = $novo_email;
+                $dados_user['telemovel'] = $novo_telemovel;
+                $dados_user['foto'] = $caminho_foto;
             } catch (PDOException $e) {
                 $erro = "Erro ao atualizar. O e-mail já pode estar em uso.";
             }
@@ -59,9 +101,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
     }
 }
 
-// ==========================================
-// D - DELETE (APAGAR CONTA)
-// ==========================================
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_apagar'])) {
     try {
         apagar_utilizador($user_id);
@@ -71,17 +110,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_apagar'])) {
     } catch (PDOException $e) {
         $erro = "Erro ao eliminar a conta.";
     }
-}
-
-// ==========================================
-// R - READ (LER DADOS)
-// ==========================================
-$dados_user = get_utilizador_by_id($user_id);
-
-if (!$dados_user) {
-    session_destroy();
-    header("Location: index.php");
-    exit;
 }
 
 $nome_utilizador = $_SESSION['nome'];
@@ -108,7 +136,6 @@ $nome_utilizador = $_SESSION['nome'];
         <li><a href="index.php#sobre">SOBRE NÓS</a></li>
         <li><a href="classes.php">AULAS</a></li>
         <li><a href="planos.php">PLANOS</a></li>
-        <li><a href="index.php#horarios">HORÁRIOS</a></li>
         <li><a href="index.php#contactos">CONTACTOS</a></li>
         <li><a href="perfil.php" class="nav-user-greeting">OLÁ, <?php echo htmlspecialchars($nome_utilizador); ?></a></li>
         <li><a href="logout.php" class="nav-logout">SAIR</a></li>
@@ -123,12 +150,21 @@ $nome_utilizador = $_SESSION['nome'];
         <p class="perfil-desc">Gere os teus dados de associado aqui.</p>
 
         <?php if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === 1): ?>
-            <div style="background-color: #fff9e6; border: 2px dashed #ffcc00; padding: 25px; border-radius: 8px; text-align: center; margin-bottom: 30px;">
-                <h3 style="margin: 0 0 10px 0; color: #111e47; font-size: 20px;">👑 Modo Administrador Ativo</h3>
-                <p style="margin: 0 0 20px 0; color: #555; font-size: 14px;">Acede ao backstage do ginásio para gerir sócios, aulas e muito mais.</p>
-                <a href="admin.php" class="btn-yellow" style="text-decoration: none;">⚙️ ENTRAR NO PAINEL ADMIN</a>
+            <div class="role-banner admin">
+                <h3 class="role-banner-title">👑 Modo Administrador Ativo</h3>
+                <p class="role-banner-desc">Acede ao backstage do ginásio para gerir sócios, aulas e muito mais.</p>
+                <a href="admin.php" class="btn-yellow">⚙️ ENTRAR NO PAINEL ADMIN</a>
             </div>
         <?php endif; ?>
+
+        <?php if (isset($dados_user['is_treinador']) && $dados_user['is_treinador'] == 1): ?>
+            <div class="role-banner treinador">
+                <h3 class="role-banner-title">🏋️ Portal do Treinador</h3>
+                <p class="role-banner-desc">Acede ao teu painel para consultar horários e gerir as listas de inscritos nas tuas aulas.</p>
+                <a href="treinador.php" class="btn-role-treinador">📋 ENTRAR NO PORTAL</a>
+            </div>
+        <?php endif; ?>
+
         <?php if (!empty($erro)): ?>
             <div class="alert alert-danger"><?php echo htmlspecialchars($erro); ?></div>
         <?php endif; ?>
@@ -159,6 +195,21 @@ $nome_utilizador = $_SESSION['nome'];
             <input type="email" name="email" value="<?php echo htmlspecialchars($dados_user['email'] ?? ''); ?>" required>
           </div>
 
+          <div class="form-group">
+            <label>Número de Telemóvel</label>
+            <input type="text" name="telemovel" value="<?php echo htmlspecialchars($dados_user['telemovel'] ?? ''); ?>" placeholder="Ex: 912345678" pattern="[0-9]{9}" title="O número de telemóvel deve conter exatamente 9 dígitos.">
+          </div>
+
+          <div class="form-group">
+            <label>Nova Palavra-Passe <small class="text-small-muted">(Mín. 8 caracteres, 1 maiúscula, 1 número, 1 símbolo)</small></label>
+            <input type="password" name="password" placeholder="Preenche apenas se quiseres mudar">
+          </div>
+
+          <div class="form-group">
+            <label>Confirmar Nova Palavra-Passe</label>
+            <input type="password" name="confirmar_password" placeholder="Repete a nova palavra-passe">
+          </div>
+
           <button type="submit" name="btn_atualizar" class="btn-yellow btn-update">ATUALIZAR DADOS</button>
         </form>
 
@@ -176,7 +227,6 @@ $nome_utilizador = $_SESSION['nome'];
         <div class="footer-cta">
           <h2>ADERE AO <span>TRIPASGYM!</span></h2>
           <p>Inscreve-te já e começa a transformar o teu corpo hoje!</p>
-          <a href="planos.php" class="btn-yellow">VER PLANOS</a>
         </div>
 
         <div class="footer-column">
@@ -184,8 +234,6 @@ $nome_utilizador = $_SESSION['nome'];
           <ul>
             <li><a href="index.php#sobre">• Sobre Nós</a></li>
             <li><a href="classes.php">• Aulas</a></li>
-            <li><a href="index.php#horarios">• Horários</a></li>
-            <li><a href="index.php#contactos">• Contactos</a></li>
           </ul>
         </div>
 

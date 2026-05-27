@@ -1,29 +1,22 @@
 <?php
 session_start();
 
-// 1. TRANCA DE SEGURANÇA
 if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== 1) {
     header("Location: login.php");
     exit;
 }
 
-// 2. IMPORTAR A BASE DE DADOS
 require_once 'Database.inc.php';
 
-// 3. CAPTURAR ESTATÍSTICAS RÁPIDAS
 try {
     $db = get_db();
     
-    // Contar total de MEMBROS (Registados mas sem plano, id_plano = 0 ou NULL)
     $totalMembros = $db->query("SELECT COUNT(*) FROM utilizador WHERE is_admin = 0 AND (id_plano IS NULL OR id_plano = 0)")->fetchColumn();
     
-    // Contar total de SÓCIOS (Com plano ativo, id_plano > 0)
     $totalSocios = $db->query("SELECT COUNT(*) FROM utilizador WHERE is_admin = 0 AND id_plano > 0")->fetchColumn();
     
-    // Contar total de aulas configuradas
     $totalAulas = $db->query("SELECT COUNT(*) FROM aula")->fetchColumn();
     
-    // Procurar os últimos 5 utilizadores registados
     $ultimosRegistos = $db->query("SELECT id, username, nome, email, id_plano FROM utilizador WHERE is_admin = 0 ORDER BY id DESC LIMIT 5")->fetchAll();
 
 } catch (Exception $e) {
@@ -71,7 +64,7 @@ try {
 
             <section class="admin-stats-grid">
                 <div class="stat-card">
-                    <div class="stat-icon" style="background: #e8f5e9; color: #5cb85c;">💳</div>
+                    <div class="stat-icon icon-socios">💳</div>
                     <div class="stat-info">
                         <h3><?php echo $totalSocios; ?></h3>
                         <p>Sócios (Com Plano)</p>
@@ -79,7 +72,7 @@ try {
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon" style="background: #fff3cd; color: #856404;">👤</div>
+                    <div class="stat-icon icon-membros">👤</div>
                     <div class="stat-info">
                         <h3><?php echo $totalMembros; ?></h3>
                         <p>Membros (Sem Plano)</p>
@@ -114,7 +107,7 @@ try {
                         <tbody>
                             <?php if (empty($ultimosRegistos)): ?>
                                 <tr>
-                                    <td colspan="4" style="text-align: center; padding: 20px; color: #888;">Ainda não há utilizadores registados.</td>
+                                    <td colspan="4" class="empty-table-msg">Ainda não há utilizadores registados.</td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($ultimosRegistos as $registo): ?>

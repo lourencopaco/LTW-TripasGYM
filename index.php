@@ -2,7 +2,6 @@
 require_once 'Database.inc.php';
 session_start();
 
-// Buscar a foto de perfil do utilizador para o Header (caso esteja logado)
 $foto_header = "";
 if (isset($_SESSION['user_id'])) {
     $dados_header = get_utilizador_by_id($_SESSION['user_id']);
@@ -11,12 +10,10 @@ if (isset($_SESSION['user_id'])) {
     }
 }
 
-// 🌟 DADOS DINÂMICOS: Buscar as modalidades destacadas para a Homepage
 $modalidades_destaque = [];
 try {
     $modalidades_destaque = get_db()->query('SELECT * FROM modalidade WHERE destaque = 1 ORDER BY nome LIMIT 3')->fetchAll();
 } catch (Exception $e) {
-    // Salvaguarda caso a tabela ainda não tenha as colunas novas
     $modalidades_destaque = [];
 }
 ?>
@@ -41,7 +38,6 @@ try {
       <li><a href="index.php#sobre">SOBRE NÓS</a></li>
       <li><a href="classes.php">AULAS</a></li>
       <li><a href="planos.php">PLANOS</a></li>
-      <li><a href="index.php#horarios">HORÁRIOS</a></li>
       <li><a href="index.php#contactos">CONTACTOS</a></li>
   
     <?php if (isset($_SESSION['user_id'])): ?>
@@ -149,24 +145,6 @@ try {
         <?php endif; ?>
       </div>
     </section>
-
-    <section id="horarios" class="container schedule-section">
-      <div class="titulo-centrado-com-linhas">
-        <div class="linha-decorativa"></div>
-        <h2 class="schedule-title">HORÁRIOS</h2>
-        <div class="linha-decorativa"></div>
-      </div>
-      <table>
-        <thead>
-          <tr><th>HORA</th><th>SEG</th><th>TER</th><th>QUA</th><th>QUI</th><th>SEX</th><th>SÁB</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>18:00</td><td>HIIT</td><td>-</td><td>ZUMBA</td><td>-</td><td>ZUMBA</td><td>-</td></tr>
-          <tr><td>19:00</td><td>ZUMBA</td><td>-</td><td>ZUMBA</td><td>-</td><td>-</td><td>-</td></tr>
-          <tr><td>20:00</td><td>YOGA</td><td>YOGA</td><td>YOGA</td><td>YOGA</td><td>YOGA</td><td>YOGA</td></tr>
-        </tbody>
-      </table>
-    </section>
   </main>
 
   <footer>
@@ -175,7 +153,6 @@ try {
         <div class="footer-cta">
           <h2>ADERE AO <span>TRIPASGYM!</span></h2>
           <p>Inscreve-te já e começa a transformar o teu corpo hoje!</p>
-          <a href="registo.php" class="btn-yellow">ADERE JÁ</a>
         </div>
 
         <div class="footer-column">
@@ -201,6 +178,7 @@ try {
       </div>
     </div>
   </footer>
+
   <script>
     document.addEventListener('DOMContentLoaded', function() {
         const menuToggle = document.querySelector('.menu-toggle');
@@ -209,6 +187,13 @@ try {
         if (menuToggle && menuLista) {
             menuToggle.addEventListener('click', function() {
                 menuLista.classList.toggle('menu-aberto');
+            });
+
+            const linksMenu = menuLista.querySelectorAll('a');
+            linksMenu.forEach(function(link) {
+                link.addEventListener('click', function() {
+                    menuLista.classList.remove('menu-aberto');
+                });
             });
         }
     });

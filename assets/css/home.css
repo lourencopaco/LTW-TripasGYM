@@ -1,6 +1,5 @@
-/* HERO SECTION */
 .hero {
-  background: linear-gradient(rgba(13, 21, 48, 0.7), rgba(13, 21, 48, 0.7)), url('../images/background1.png');
+  background: linear-gradient(rgba(13, 21, 48, 0.7), rgba(13, 21, 48, 0.7)), url('../images/ginasio2.png');
   background-size: cover;
   background-position: center;
   height: 110vh;
@@ -27,7 +26,6 @@
   margin-top: 20px;
 }
 
-/* INFO ROW (GRID) */
 .info-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -60,7 +58,6 @@
   color: var(--color-text-light);
 }
 
-/* SOBRE NÓS */
 .about {
   padding: 80px 0;
   background: var(--color-white);
@@ -88,7 +85,6 @@
   margin-bottom: 20px;
 }
 
-/* FAIXA DE DESTAQUES */
 .faixa-destaques {
   background-color: #ffffff;
   padding: 30px 0;
@@ -126,7 +122,6 @@
   opacity: 0.8;
 }
 
-/* SECÇÃO AULAS E CARDS (GRID) */
 .classes-section,
 .aulas-preview {
   padding: 80px 0;
@@ -181,7 +176,6 @@
   text-transform: uppercase;
 }
 
-/* HORÁRIOS */
 .schedule-section {
   padding: 80px 0;
 }

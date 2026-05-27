@@ -24,7 +24,8 @@
 }
 
 .form-group input[type="text"], 
-.form-group input[type="email"] {
+.form-group input[type="email"],
+.form-group input[type="password"] {
     width: 100%;
     padding: 12px;
     border: 1px solid #ccc;
@@ -50,7 +51,6 @@
     border: 1px solid #f5c6cb;
 }
 
-/* Botões da Página */
 .btn-update {
     border: none;
     cursor: pointer;
@@ -133,4 +133,60 @@
 
 .nav-logout {
     color: #ff4444 !important;
+}
+
+.role-banner {
+    padding: 25px;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.role-banner-title {
+    margin: 0 0 10px 0;
+    font-size: 20px;
+}
+
+.role-banner-desc {
+    margin: 0 0 20px 0;
+    font-size: 14px;
+    color: #555;
+}
+
+.role-banner.admin {
+    background-color: #fff9e6;
+    border: 2px dashed #ffcc00;
+}
+
+.role-banner.admin .role-banner-title {
+    color: #111e47;
+}
+
+.role-banner.treinador {
+    background-color: #e6f2ff;
+    border: 2px dashed #007bff;
+}
+
+.role-banner.treinador .role-banner-title {
+    color: #0056b3;
+}
+
+.btn-role-treinador {
+    background-color: #007bff;
+    color: white;
+    padding: 11px 25px;
+    text-decoration: none;
+    border-radius: 4px;
+    font-weight: bold;
+    display: inline-block;
+    transition: background-color 0.2s ease;
+}
+
+.btn-role-treinador:hover {
+    background-color: #0056b3;
+}
+
+.text-small-muted {
+    color: #666;
+    font-weight: normal;
 }
