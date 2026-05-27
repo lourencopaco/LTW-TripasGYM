@@ -8,7 +8,9 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['
 
 require_once 'Database.inc.php';
 $db = get_db();
-$mensagem = "";
+
+$mensagem_sucesso = "";
+$mensagem_erro = "";
 
 if (function_exists('verificar_e_criar_sistema_treinadores')) {
     verificar_e_criar_sistema_treinadores();
@@ -18,9 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_apagar'])) {
     $id_apagar = (int)$_POST['id_utilizador'];
     try {
         apagar_utilizador($id_apagar);
-        $mensagem = "Utilizador #$id_apagar apagado com sucesso!";
+        $mensagem_sucesso = "Utilizador #$id_apagar apagado com sucesso!";
     } catch (Exception $e) {
-        $mensagem = "Erro ao apagar utilizador. Pode ter registos associados.";
+        $mensagem_erro = "Erro ao apagar utilizador. Pode ter registos associados.";
     }
 }
 
@@ -33,11 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_toggle_instrutor'
     try {
         alterar_estatuto_treinador($id_user, $novo_status);
         
-        $mensagem = ($novo_status === 1) 
+        $mensagem_sucesso = ($novo_status === 1) 
             ? "Utilizador promovido a Treinador com sucesso!" 
             : "Estatuto de Treinador removido com sucesso.";
     } catch (Exception $e) {
-        $mensagem = "Erro ao atualizar o cargo do utilizador: " . $e->getMessage();
+        $mensagem_erro = "Erro ao atualizar o cargo do utilizador: " . $e->getMessage();
     }
 }
 
@@ -76,9 +78,15 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
                 <div class="welcome-text"><strong>Gestão de Utilizadores e Sócios</strong></div>
             </header>
 
-            <?php if ($mensagem): ?>
+            <?php if ($mensagem_sucesso): ?>
                 <div class="alert-success-membro">
-                    <?php echo htmlspecialchars($mensagem); ?>
+                    <?php echo htmlspecialchars($mensagem_sucesso); ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($mensagem_erro): ?>
+                <div class="alert-danger-membro">
+                    ⚠️ <?php echo htmlspecialchars($mensagem_erro); ?>
                 </div>
             <?php endif; ?>
 

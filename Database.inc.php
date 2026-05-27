@@ -180,23 +180,40 @@ function verificar_e_criar_sistema_treinadores(): void {
     $db = get_db();
     
     try {
-        $db->exec("ALTER TABLE utilizador ADD COLUMN is_treinador INTEGER DEFAULT 0");
+        $db->query("SELECT is_treinador FROM utilizador LIMIT 1");
     } catch (Exception $e) {
+        try {
+            $db->exec("ALTER TABLE utilizador ADD COLUMN is_treinador INTEGER DEFAULT 0");
+        } catch (Exception $ex) {}
     }
-
+    
     try {
         $db->exec("
             CREATE TABLE IF NOT EXISTS instrutor (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 nome TEXT NOT NULL,
-                especialidade TEXT,
-                id_utilizador INTEGER UNIQUE
+                especialidade TEXT DEFAULT 'Treinador Geral',
+                id_utilizador INTEGER UNIQUE DEFAULT NULL
             )
         ");
+    } catch (Exception $e) {}
+
+    try {
+        $db->query("SELECT especialidade FROM instrutor LIMIT 1");
     } catch (Exception $e) {
+        try {
+            $db->exec("ALTER TABLE instrutor ADD COLUMN especialidade TEXT DEFAULT 'Treinador Geral'");
+        } catch (Exception $ex) {}
+    }
+
+    try {
+        $db->query("SELECT id_utilizador FROM instrutor LIMIT 1");
+    } catch (Exception $e) {
+        try {
+            $db->exec("ALTER TABLE instrutor ADD COLUMN id_utilizador INTEGER DEFAULT NULL");
+        } catch (Exception $ex) {}
     }
 }
-
 function get_todos_treinadores(): array {
     return get_db()->query('SELECT id, nome, especialidade FROM instrutor ORDER BY nome')->fetchAll();
 }
@@ -303,4 +320,23 @@ function verificar_conflito_horario(int $id_utilizador, int $id_aula_alvo): bool
     }
     
     return false;
+}
+
+function cancelar_plano_utilizador(int $id_utilizador): bool {
+    $db = get_db();
+    $db->beginTransaction();
+
+    try {
+        $stmt_plano = $db->prepare('UPDATE utilizador SET id_plano = NULL WHERE id = ?');
+        $stmt_plano->execute([$id_utilizador]);
+
+        $stmt_aulas = $db->prepare('DELETE FROM inscricao WHERE id_utilizador = ?');
+        $stmt_aulas->execute([$id_utilizador]);
+
+        $db->commit();
+        return true;
+    } catch (Exception $e) {
+        $db->rollBack();
+        return false;
+    }
 }
