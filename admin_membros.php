@@ -43,7 +43,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_toggle_instrutor'
     }
 }
 
-$utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plano, is_treinador FROM utilizador WHERE is_admin = 0 ORDER BY id DESC")->fetchAll();
+// NOVO: Lógica para Tornar / Remover Admin
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_toggle_admin'])) {
+    $id_user = (int)$_POST['id_utilizador'];
+    $status_admin_atual = (int)$_POST['status_admin_atual'];
+    
+    $novo_status = ($status_admin_atual === 1) ? 0 : 1;
+    
+    try {
+        $stmt = $db->prepare("UPDATE utilizador SET is_admin = ? WHERE id = ?");
+        $stmt->execute([$novo_status, $id_user]);
+        
+        $mensagem_sucesso = ($novo_status === 1) 
+            ? "Membro promovido a Administrador com sucesso!" 
+            : "Privilégios de Administrador removidos com sucesso.";
+    } catch (Exception $e) {
+        $mensagem_erro = "Erro ao atualizar os privilégios: " . $e->getMessage();
+    }
+}
+
+// NOVO: Busca todos os utilizadores (incluindo admins), mas exclui o admin que tem a sessão iniciada no momento para segurança.
+$id_atual = (int)$_SESSION['user_id'];
+$utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plano, is_treinador, is_admin FROM utilizador WHERE id != $id_atual ORDER BY is_admin DESC, id DESC")->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -67,6 +88,7 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
                 <a href="admin_aulas.php" class="nav-item">📅 Aulas e Horários</a>
                 <a href="admin_modalidades.php" class="nav-item">🏷️ Gerir Modalidades</a>
                 <a href="admin_planos.php" class="nav-item">💳 Planos de Inscrição</a>
+                <a href="admin_avaliacoes.php" class="nav-item">⭐ Feedback dos Sócios</a>
                 <hr class="sidebar-divider">
                 <a href="index.php" class="nav-item view-site">🌐 Ver Site Público</a>
                 <a href="logout.php" class="nav-item logout">🚪 Sair</a>
@@ -116,6 +138,10 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
                                     <td><?php echo htmlspecialchars($user['email']); ?></td>
                                     <td><?php echo htmlspecialchars($user['telemovel'] ?? '---'); ?></td>
                                     <td>
+                                        <?php if (isset($user['is_admin']) && $user['is_admin'] == 1): ?>
+                                            <span class="badge-admin">👑 Admin</span>
+                                        <?php endif; ?>
+
                                         <?php if ($user['id_plano'] > 0): ?>
                                             <span class="badge-socio">Sócio</span>
                                         <?php else: ?>
@@ -128,6 +154,18 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
                                     </td>
                                     <td>
                                         <div class="action-buttons-container">
+                                            
+                                            <form method="POST" onsubmit="return confirm('<?php echo ($user['is_admin'] == 1) ? 'Remover privilégios de Admin deste utilizador?' : 'Dar privilégios totais de Administrador a este utilizador?'; ?>');">
+                                                <input type="hidden" name="id_utilizador" value="<?php echo $user['id']; ?>">
+                                                <input type="hidden" name="status_admin_atual" value="<?php echo $user['is_admin'] ?? 0; ?>">
+                                                
+                                                <?php if (isset($user['is_admin']) && $user['is_admin'] == 1): ?>
+                                                    <button type="submit" name="btn_toggle_admin" class="btn-toggle-admin-remove">Remover Admin</button>
+                                                <?php else: ?>
+                                                    <button type="submit" name="btn_toggle_admin" class="btn-toggle-admin-add">Tornar Admin</button>
+                                                <?php endif; ?>
+                                            </form>
+
                                             <form method="POST">
                                                 <input type="hidden" name="id_utilizador" value="<?php echo $user['id']; ?>">
                                                 <input type="hidden" name="status_atual" value="<?php echo $user['is_treinador'] ?? 0; ?>">
@@ -155,3 +193,4 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
     </div>
 </body>
 </html>
+

@@ -1,0 +1,128 @@
+.reviews-grid {
+    display: grid;
+    /* Adapta as colunas automaticamente: mínimo de 300px, expande se houver espaço */
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.review-card {
+    background: #ffffff;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.review-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid #f1f3f5;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+.review-socio {
+    font-weight: bold;
+    color: #333;
+    font-size: 16px;
+    margin: 0;
+}
+
+.review-aula-info {
+    font-size: 13px;
+    color: #868e96;
+    margin-top: 4px;
+}
+
+.review-rating {
+    background-color: #343a40;
+    color: #fcd34d;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.review-body {
+    flex-grow: 1;
+    font-size: 15px;
+    color: #495057;
+    line-height: 1.5;
+    font-style: italic;
+}
+
+.text-center-muted {
+    text-align: center;
+    color: #888;
+    padding: 40px 20px;
+    font-size: 16px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+@media (max-width: 400px) {
+    .reviews-grid {
+        grid-template-columns: 1fr;
+    }
+    .review-header {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+.btn-feedback {
+    margin-top: 15px;
+    display: inline-block; 
+}
+
+.btn-delete-review {
+    background-color: #ef4444; 
+    color: #ffffff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+}
+
+.btn-delete-review:hover {
+    background-color: #dc2626; 
+}
+
+.review-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f3f5;
+    font-size: 12px;
+    color: #868e96;
+}
+
+.form-delete-review {
+    margin: 0;
+}
+
+.badge-treinador {
+    font-size: 12px; 
+    color: #fcd34d;
+}
+
+.margin-top-40 {
+    margin-top: 40px;
+}
+
+

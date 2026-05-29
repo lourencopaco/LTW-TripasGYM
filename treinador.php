@@ -19,6 +19,7 @@ $minhas_aulas = get_aulas_por_treinador($id_utilizador_logado);
     <title>Painel do Treinador — TripasGYM</title>
     <link rel="stylesheet" href="assets/css/layout.css">
     <link rel="stylesheet" href="assets/css/treinador.css">
+    <link rel="stylesheet" href="assets/css/avaliacoes.css">
 </head>
 <body class="trainer-body">
 
@@ -31,6 +32,7 @@ $minhas_aulas = get_aulas_por_treinador($id_utilizador_logado);
             </div>
             <nav class="trainer-nav">
                 <a href="treinador.php" class="active">📋 Minhas Aulas</a>
+                <a href="treinador_avaliacoes.php" class="btn-yellow btn-feedback">⭐ O Meu Feedback</a>
                 <a href="index.php" class="view-site">🌐 Ver Website</a>
                 <a href="logout.php" class="logout">🚪 Terminar Sessão</a>
             </nav>
