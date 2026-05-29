@@ -1,5 +1,9 @@
 <?php
 require_once 'Database.inc.php';
+
+// Se escolheste o "Método 2" no passo anterior para forçar a criação da tabela, descomenta a linha abaixo:
+// criar_tabela_avaliacoes(); 
+
 session_start();
 
 $user_id = $_SESSION['user_id'] ?? null;
@@ -31,6 +35,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user_id) {
             $mensagem = "A tua inscrição foi cancelada.";
         } else {
             $erro = "Erro ao cancelar a inscrição.";
+        }
+    } 
+    // NOVO: Lógica para processar a avaliação da aula
+    elseif (isset($_POST['btn_avaliar_aula'])) {
+        $id_aula_avaliar = (int)$_POST['id_aula'];
+        $nota = (int)$_POST['classificacao'];
+        $comentario = trim($_POST['comentario']);
+        
+        if ($nota >= 0 && $nota <= 5) {
+            // Verifica se as funções do Database.inc.php foram bem adicionadas (Passo 2)
+            if (function_exists('guardar_avaliacao_aula')) {
+                guardar_avaliacao_aula($user_id, $id_aula_avaliar, $nota, $comentario);
+                $mensagem = "A tua avaliação foi guardada com sucesso! Obrigado pelo feedback.";
+            } else {
+                $erro = "Erro de sistema: A função de gravar avaliações não foi encontrada.";
+            }
+        } else {
+            $erro = "A classificação tem de ser entre 0 e 5.";
         }
     }
 }
@@ -173,6 +195,33 @@ try {
                                 <input type="hidden" name="id_aula" value="<?= $aula['id'] ?>">
                                 <button type="submit" name="cancelar" class="btn-danger btn-small-full">Cancelar Inscrição</button>
                             </form>
+
+                            <?php 
+                                $minha_review = function_exists('obter_minha_avaliacao') ? obter_minha_avaliacao($user_id, $aula['id']) : null; 
+                                $nota_atual = $minha_review ? $minha_review['classificacao'] : '';
+                                $comentario_atual = $minha_review ? $minha_review['comentario'] : '';
+                            ?>
+                            <div class="box-avaliacao">
+                                <h4>O que achaste desta aula?</h4>
+                                <form method="POST" class="form-avaliacao">
+                                    <input type="hidden" name="id_aula" value="<?php echo $aula['id']; ?>">
+                                    
+                                    <div class="form-group-rating">
+                                        <label for="classificacao_<?php echo $aula['id']; ?>">Classificação (0 a 5):</label>
+                                        <input type="number" id="classificacao_<?php echo $aula['id']; ?>" name="classificacao" min="0" max="5" value="<?php echo htmlspecialchars($nota_atual); ?>" required>
+                                    </div>
+                                    
+                                    <div class="form-group-review">
+                                        <label for="comentario_<?php echo $aula['id']; ?>">O teu comentário:</label>
+                                        <textarea id="comentario_<?php echo $aula['id']; ?>" name="comentario" rows="3" placeholder="Partilha a tua experiência..."><?php echo htmlspecialchars($comentario_atual); ?></textarea>
+                                    </div>
+                                    
+                                    <button type="submit" name="btn_avaliar_aula" class="btn-submit-review">
+                                        <?php echo $minha_review ? 'Atualizar Avaliação' : 'Submeter Avaliação'; ?>
+                                    </button>
+                                </form>
+                            </div>
+
                         <?php elseif ($is_cheio): ?>
                             <button disabled class="btn-disabled btn-small-full">Lotação Esgotada</button>
                         <?php else: ?>

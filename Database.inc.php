@@ -340,3 +340,59 @@ function cancelar_plano_utilizador(int $id_utilizador): bool {
         return false;
     }
 }
+
+function guardar_avaliacao_aula($id_user, $id_aula, $nota, $comentario) {
+    $db = get_db();
+    
+    $stmt_check = $db->prepare("SELECT id FROM avaliacao_aula WHERE id_utilizador = ? AND id_aula = ?");
+    $stmt_check->execute([$id_user, $id_aula]);
+    $existe = $stmt_check->fetch();
+
+    if ($existe) {
+        $stmt = $db->prepare("UPDATE avaliacao_aula SET classificacao = ?, comentario = ?, data_avaliacao = CURRENT_TIMESTAMP WHERE id_utilizador = ? AND id_aula = ?");
+        return $stmt->execute([$nota, $comentario, $id_user, $id_aula]);
+    } else {
+        $stmt = $db->prepare("INSERT INTO avaliacao_aula (id_utilizador, id_aula, classificacao, comentario) VALUES (?, ?, ?, ?)");
+        return $stmt->execute([$id_user, $id_aula, $nota, $comentario]);
+    }
+}
+
+function obter_minha_avaliacao($id_user, $id_aula) {
+    $db = get_db();
+    $stmt = $db->prepare("SELECT classificacao, comentario FROM avaliacao_aula WHERE id_utilizador = ? AND id_aula = ?");
+    $stmt->execute([$id_user, $id_aula]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+function get_todas_avaliacoes() {
+    $db = get_db();
+    $query = "
+        SELECT a.id, a.classificacao, a.comentario, a.data_avaliacao, 
+               u.nome AS nome_socio, au.dia_semana, au.hora_inicio
+        FROM avaliacao_aula a
+        JOIN utilizador u ON a.id_utilizador = u.id
+        JOIN aula au ON a.id_aula = au.id
+        WHERE a.apagado_admin = 0
+        ORDER BY a.data_avaliacao DESC
+    ";
+    return $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function get_avaliacoes_por_treinador($id_utilizador_treinador) {
+    $db = get_db();
+    
+    $query = "
+        SELECT a.id, a.classificacao, a.comentario, a.data_avaliacao, 
+               u.nome AS nome_socio, au.dia_semana, au.hora_inicio
+        FROM avaliacao_aula a
+        JOIN utilizador u ON a.id_utilizador = u.id
+        JOIN aula au ON a.id_aula = au.id
+        JOIN instrutor i ON au.id_instrutor = i.id
+        WHERE i.id_utilizador = ? AND a.apagado_treinador = 0
+        ORDER BY a.data_avaliacao DESC
+    ";
+    
+    $stmt = $db->prepare($query);
+    $stmt->execute([$id_utilizador_treinador]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
