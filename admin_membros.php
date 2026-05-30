@@ -43,7 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_toggle_instrutor'
     }
 }
 
-// NOVO: Lógica para Tornar / Remover Admin
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_toggle_admin'])) {
     $id_user = (int)$_POST['id_utilizador'];
     $status_admin_atual = (int)$_POST['status_admin_atual'];
@@ -62,7 +61,80 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_toggle_admin'])) 
     }
 }
 
-// NOVO: Busca todos os utilizadores (incluindo admins), mas exclui o admin que tem a sessão iniciada no momento para segurança.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_criar_conta'])) {
+    $username  = trim($_POST['username'] ?? '');
+    $password  = $_POST['password'] ?? '';
+    $nome      = trim($_POST['nome'] ?? '');
+    $email     = trim($_POST['email'] ?? '');
+    $telemovel = trim($_POST['telemovel'] ?? '');
+    $id_plano  = (int)($_POST['id_plano'] ?? 0);
+
+    if (empty($username) || empty($password) || empty($nome) || empty($email)) {
+        $mensagem_erro = "Por favor, preencha todos os campos obrigatórios (*).";
+    
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $mensagem_erro = "O formato do email introduzido é inválido.";
+    
+    } elseif (!empty($telemovel) && !preg_match('/^[0-9]{9}$/', $telemovel)) {
+        $mensagem_erro = "O número de telemóvel deve conter exatamente 9 dígitos numéricos.";
+    
+    } elseif (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$/', $password)) {
+        $mensagem_erro = "A password deve ter pelo menos 8 caracteres, incluindo uma letra maiúscula, uma minúscula e um símbolo.";
+    
+    } else {
+        if (get_utilizador_by_username($username)) {
+            $mensagem_erro = "O username introduzido já está em uso.";
+        } else {
+            $criado = criar_utilizador($username, $password, $nome, $email, $telemovel, $id_plano);
+            if ($criado) {
+                $mensagem_sucesso = "Nova conta criada com sucesso!";
+            } else {
+                $mensagem_erro = "Erro ao tentar registar a conta.";
+            }
+        }
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_atualizar_conta'])) {
+    $id_editar = (int)$_POST['id_utilizador_editar'];
+    $username  = trim($_POST['username'] ?? '');
+    $nome      = trim($_POST['nome'] ?? '');
+    $email     = trim($_POST['email'] ?? '');
+    $telemovel = trim($_POST['telemovel'] ?? '');
+    $id_plano  = (int)($_POST['id_plano'] ?? 0);
+
+    $plano_val = ($id_plano === 0) ? null : $id_plano;
+
+    if (empty($username) || empty($nome) || empty($email)) {
+        $mensagem_erro = "Os campos Username, Nome e Email são de preenchimento obrigatório.";
+    
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $mensagem_erro = "O formato do email introduzido é inválido.";
+        
+    } elseif (!empty($telemovel) && !preg_match('/^[0-9]{9}$/', $telemovel)) {
+        $mensagem_erro = "O número de telemóvel deve conter exatamente 9 dígitos numéricos.";
+        
+    } else {
+        $existente = get_utilizador_by_username($username);
+        if ($existente && (int)$existente['id'] !== $id_editar) {
+            $mensagem_erro = "Este username já está atribuído a outra conta.";
+        } else {
+            if (admin_atualizar_utilizador($id_editar, $username, $nome, $email, $telemovel, $plano_val)) {
+                $mensagem_sucesso = "Dados da conta atualizados com sucesso!";
+            } else {
+                $mensagem_erro = "Não foi possível atualizar os dados.";
+            }
+        }
+    }
+}
+
+$user_a_editar = null;
+if (isset($_GET['edit_id'])) {
+    $id_get = (int)$_GET['edit_id'];
+    $user_a_editar = get_utilizador_by_id($id_get);
+}
+
+$planos = get_planos();
 $id_atual = (int)$_SESSION['user_id'];
 $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plano, is_treinador, is_admin FROM utilizador WHERE id != $id_atual ORDER BY is_admin DESC, id DESC")->fetchAll();
 ?>
@@ -112,6 +184,82 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
                 </div>
             <?php endif; ?>
 
+            <section class="admin-content-box form-membro-box">
+                <div class="box-header">
+                    <?php if ($user_a_editar): ?>
+                        <h2>Editar Dados da Conta (#<?php echo $user_a_editar['id']; ?>)</h2>
+                        <span class="subtext">Altere as informações básicas de registo do utilizador</span>
+                    <?php else: ?>
+                        <h2>Criar Nova Conta</h2>
+                        <span class="subtext">Registe manualmente uma nova conta no sistema</span>
+                    <?php endif; ?>
+                </div>
+
+                <form method="POST" action="admin_membros.php">
+                    <?php if ($user_a_editar): ?>
+                        <input type="hidden" name="id_utilizador_editar" value="<?php echo $user_a_editar['id']; ?>">
+                    <?php endif; ?>
+
+                    <div class="admin-form-row">
+                        <div class="admin-form-group">
+                            <label for="username">Username *</label>
+                            <input type="text" id="username" name="username" class="admin-form-input" required value="<?php echo htmlspecialchars($user_a_editar['username'] ?? ''); ?>">
+                        </div>
+
+                        <?php if (!$user_a_editar): ?>
+                            <div class="admin-form-group">
+                                <label for="password">Password *</label>
+                                <input type="password" id="password" name="password" class="admin-form-input" required 
+                                       pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}" 
+                                       title="A password deve ter pelo menos 8 caracteres, uma letra maiúscula, uma minúscula e um símbolo.">
+                            </div>
+                        <?php endif; ?>
+
+                        <div class="admin-form-group">
+                            <label for="nome">Nome Completo *</label>
+                            <input type="text" id="nome" name="nome" class="admin-form-input" required value="<?php echo htmlspecialchars($user_a_editar['nome'] ?? ''); ?>">
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="email">Email *</label>
+                            <input type="email" id="email" name="email" class="admin-form-input" required value="<?php echo htmlspecialchars($user_a_editar['email'] ?? ''); ?>">
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="telemovel">Telemóvel</label>
+                            <input type="text" id="telemovel" name="telemovel" class="admin-form-input" 
+                                   pattern="[0-9]{9}" 
+                                   title="O número deve conter exatamente 9 dígitos numéricos."
+                                   value="<?php echo htmlspecialchars($user_a_editar['telemovel'] ?? ''); ?>">
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="id_plano">Plano Associado</label>
+                            <select id="id_plano" name="id_plano" class="admin-form-input">
+                                <option value="0">Nenhum (Membro Regular)</option>
+                                <?php foreach ($planos as $p): ?>
+                                    <?php 
+                                        $sel = ($user_a_editar && (int)$user_a_editar['id_plano'] === (int)$p['id']) ? 'selected' : '';
+                                    ?>
+                                    <option value="<?php echo $p['id']; ?>" <?php echo $sel; ?>>
+                                        <?php echo htmlspecialchars($p['nome']); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="admin-form-actions">
+                        <?php if ($user_a_editar): ?>
+                            <button type="submit" name="btn_atualizar_conta" class="btn-submit-membro">Guardar Alterações</button>
+                            <a href="admin_membros.php" class="btn-cancelar-membro">Cancelar Edição</a>
+                        <?php else: ?>
+                            <button type="submit" name="btn_criar_conta" class="btn-submit-membro">Criar Utilizador</button>
+                        <?php endif; ?>
+                    </div>
+                </form>
+            </section>
+
             <section class="admin-content-box">
                 <div class="box-header">
                     <h2>Utilizadores Registados</h2>
@@ -154,7 +302,8 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
                                     </td>
                                     <td>
                                         <div class="action-buttons-container">
-                                            
+                                            <a href="admin_membros.php?edit_id=<?php echo $user['id']; ?>" class="btn-edit-membro">Editar Dados</a>
+
                                             <form method="POST" onsubmit="return confirm('<?php echo ($user['is_admin'] == 1) ? 'Remover privilégios de Admin deste utilizador?' : 'Dar privilégios totais de Administrador a este utilizador?'; ?>');">
                                                 <input type="hidden" name="id_utilizador" value="<?php echo $user['id']; ?>">
                                                 <input type="hidden" name="status_admin_atual" value="<?php echo $user['is_admin'] ?? 0; ?>">
@@ -193,4 +342,3 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
     </div>
 </body>
 </html>
-
