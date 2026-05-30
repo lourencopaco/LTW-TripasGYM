@@ -11,12 +11,24 @@ $user_id = $_SESSION['user_id'];
 $erro = "";
 $sucesso = "";
 
+$db = get_db();
 $dados_user = get_utilizador_by_id($user_id);
 
 if (!$dados_user) {
     session_destroy();
     header("Location: index.php");
     exit;
+}
+
+// Verifica se o utilizador logado é um treinador
+$is_treinador = (isset($dados_user['is_treinador']) && $dados_user['is_treinador'] == 1);
+$dados_instrutor = null;
+
+// Se for treinador, vai buscar os dados extra à tabela instrutor
+if ($is_treinador) {
+    $stmt_ins = $db->prepare('SELECT biografia, especializacoes, certificacoes FROM instrutor WHERE id_utilizador = ?');
+    $stmt_ins->execute([$user_id]);
+    $dados_instrutor = $stmt_ins->fetch();
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
@@ -78,7 +90,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
 
         if (empty($erro)) {
             try {
-                $db = get_db();
+                // Atualiza a tabela base de utilizador
                 $stmt = $db->prepare('UPDATE utilizador SET nome = ?, email = ?, telemovel = ?, foto = ? WHERE id = ?');
                 $stmt->execute([$novo_nome, $novo_email, $novo_telemovel, $caminho_foto, $user_id]);
 
@@ -86,6 +98,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
                     $hash = password_hash($nova_password, PASSWORD_BCRYPT);
                     $stmt_pass = $db->prepare('UPDATE utilizador SET password = ? WHERE id = ?');
                     $stmt_pass->execute([$hash, $user_id]);
+                }
+
+                // Se for treinador, atualiza também a tabela instrutor
+                if ($is_treinador) {
+                    $bio = trim($_POST['biografia'] ?? '');
+                    $esp = trim($_POST['especializacoes'] ?? '');
+                    $cert = trim($_POST['certificacoes'] ?? '');
+                    
+                    $stmt_update_ins = $db->prepare('UPDATE instrutor SET biografia = ?, especializacoes = ?, certificacoes = ? WHERE id_utilizador = ?');
+                    $stmt_update_ins->execute([$bio, $esp, $cert, $user_id]);
+                    
+                    // Atualiza os dados na variável para mostrar no formulário imediatamente
+                    $dados_instrutor['biografia'] = $bio;
+                    $dados_instrutor['especializacoes'] = $esp;
+                    $dados_instrutor['certificacoes'] = $cert;
                 }
 
                 $sucesso = "Perfil atualizado com sucesso!";
@@ -157,7 +184,7 @@ $nome_utilizador = $_SESSION['nome'];
             </div>
         <?php endif; ?>
 
-        <?php if (isset($dados_user['is_treinador']) && $dados_user['is_treinador'] == 1): ?>
+        <?php if ($is_treinador): ?>
             <div class="role-banner treinador">
                 <h3 class="role-banner-title">🏋️ Portal do Treinador</h3>
                 <p class="role-banner-desc">Acede ao teu painel para consultar horários e gerir as listas de inscritos nas tuas aulas.</p>
@@ -199,6 +226,27 @@ $nome_utilizador = $_SESSION['nome'];
             <label>Número de Telemóvel</label>
             <input type="text" name="telemovel" value="<?php echo htmlspecialchars($dados_user['telemovel'] ?? ''); ?>" placeholder="Ex: 912345678" pattern="[0-9]{9}" title="O número de telemóvel deve conter exatamente 9 dígitos.">
           </div>
+
+          <?php if ($is_treinador): ?>
+              <hr class="perfil-divider">
+              <h3 style="margin-bottom: 15px; color: #111e47;">Dados Profissionais (Público)</h3>
+              
+              <div class="form-group">
+                <label>Biografia Curta</label>
+                <textarea name="biografia" class="input-perfil-textarea" placeholder="Fala um pouco sobre ti, a tua experiência e método de treino..."><?php echo htmlspecialchars($dados_instrutor['biografia'] ?? ''); ?></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Especializações (separadas por vírgula)</label>
+                <input type="text" name="especializacoes" value="<?php echo htmlspecialchars($dados_instrutor['especializacoes'] ?? ''); ?>" placeholder="Ex: Musculação, Perda de Peso, CrossFit">
+              </div>
+
+              <div class="form-group">
+                <label>Certificações (separadas por vírgula)</label>
+                <input type="text" name="certificacoes" value="<?php echo htmlspecialchars($dados_instrutor['certificacoes'] ?? ''); ?>" placeholder="Ex: Cédula PROANDI, Licenciatura em Desporto">
+              </div>
+              <hr class="perfil-divider">
+          <?php endif; ?>
 
           <div class="form-group">
             <label>Nova Palavra-Passe <small class="text-small-muted">(Mín. 8 caracteres, 1 maiúscula, 1 número, 1 símbolo)</small></label>
