@@ -135,6 +135,13 @@ try {
             <?php endif; ?>
         </div>
 
+        <div class="eq-banner-link">
+            <div class="eq-banner-texto">
+                <span>🏋️ Consulta os equipamentos disponíveis no ginásio</span>
+            </div>
+            <a href="equipamentos.php" class="btn-yellow">VER EQUIPAMENTOS</a>
+        </div>
+
         <div class="titulo-centrado-com-linhas mt-60">
             <div class="linha-decorativa"></div>
             <h2 class="main-page-title m-0 fs-28">PRÓXIMAS AULAS</h2>
