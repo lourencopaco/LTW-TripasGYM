@@ -77,7 +77,12 @@
 }
 
 .trainer-header {
+    position: static !important;
+    background-color: transparent !important; 
+    box-shadow: none !important;
     margin-bottom: 40px;
+    padding: 0 !important;
+    z-index: 1 !important;
 }
 
 .trainer-header h1 {
@@ -161,109 +166,6 @@
 
 .text-center {
     text-align: center;
-}
-
-@media (max-width: 900px) {
-    .trainer-container {
-        flex-direction: column;
-    }
-
-    .trainer-sidebar {
-        width: 100%;
-        height: auto;
-        position: relative !important; 
-        padding: 15px;
-        z-index: 10;
-    }
-
-    .trainer-sidebar .logo-box {
-        margin-bottom: 15px;
-        padding-bottom: 10px;
-        text-align: center;
-    }
-
-    .trainer-nav {
-        flex-direction: row;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 5px;
-    }
-
-    .trainer-nav a {
-        padding: 8px 12px;
-        font-size: 13px;
-    }
-
-    .trainer-nav .logout {
-        margin-top: 0;
-        border-top: none;
-        padding-top: 8px;
-    }
-
-    .trainer-main {
-        margin-left: 0;
-        width: 100%;
-        padding: 20px;
-    }
-
-    .trainer-table {
-        min-width: 100%;
-    }
-
-    .trainer-table thead {
-        display: none; 
-    }
-
-    .trainer-table tr {
-        display: block;
-        background: #fdfdfd;
-        border: 1px solid #e0e0e0;
-        border-radius: 6px;
-        margin-bottom: 15px;
-        padding: 15px;
-    }
-
-    .trainer-table td {
-        display: flex; 
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 0;
-        border-bottom: 1px dashed #eee;
-        text-align: right;
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .trainer-table td::before {
-        content: attr(data-label);
-        font-weight: bold;
-        color: #111e47;
-        padding-right: 15px;
-        text-align: left;
-        flex-shrink: 0;
-    }
-
-    .trainer-table td[data-label="Alunos:"] {
-        flex-direction: column; 
-        align-items: flex-start; 
-        text-align: left;
-    }
-
-    .trainer-table td[data-label="Alunos:"]::before {
-        padding-right: 0;
-        padding-bottom: 10px; 
-    }
-
-    .trainer-table td:last-child {
-        border-bottom: none;
-    }
-
-    .alunos-list {
-        width: 100%;
-        padding-left: 15px; 
-        margin: 0;
-        box-sizing: border-box;
-    }
 }
 
 .btn-voltar-link {
@@ -396,4 +298,156 @@
     font-weight: bold;
     display: inline-block;
     border: 1px solid #ceead6;
+}
+
+@media (max-width: 900px) {
+    .trainer-container {
+        flex-direction: column;
+    }
+
+    .trainer-sidebar {
+        width: 100%;
+        height: auto;
+        position: relative !important; 
+        padding: 15px;
+        z-index: 10;
+    }
+
+    .trainer-sidebar .logo-box {
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        text-align: center;
+    }
+
+    .trainer-nav {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .trainer-nav a {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .trainer-nav .logout {
+        margin-top: 0;
+        border-top: none;
+        padding-top: 8px;
+    }
+
+    .trainer-main {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px;
+    }
+
+    .trainer-header {
+        margin-bottom: 25px;
+    }
+
+    .trainer-table {
+        min-width: 100%;
+    }
+
+    .trainer-table thead {
+        display: none; 
+    }
+
+    .trainer-table tr {
+        display: block;
+        background: #fdfdfd;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        padding: 15px;
+    }
+
+    .trainer-table td {
+        display: flex; 
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px dashed #eee;
+        text-align: right;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .trainer-table td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        color: #111e47;
+        padding-right: 15px;
+        text-align: left;
+        flex-shrink: 0;
+    }
+
+    .trainer-table td[data-label="Alunos:"] {
+        flex-direction: column; 
+        align-items: flex-start; 
+        text-align: left;
+    }
+
+    .trainer-table td[data-label="Alunos:"]::before {
+        padding-right: 0;
+        padding-bottom: 10px; 
+    }
+
+    .trainer-table td:last-child {
+        border-bottom: none;
+    }
+
+    .alunos-list {
+        width: 100%;
+        padding-left: 15px; 
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    .eq-form-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 15px !important;
+    }
+}
+
+.eq-form-actions {
+    margin-top: 15px;
+}
+
+.btn-cancelar {
+    text-decoration: none;
+    padding: 10px 20px;
+    font-weight: bold;
+    border-radius: 4px;
+}
+
+.eq-btn-submit-mt {
+    margin-top: 15px;
+}
+
+.eq-descricao-sm {
+    font-size: 13px;
+}
+
+.eq-form-inline {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.eq-input-sm {
+    padding: 4px;
+    font-size: 12px;
+}
+
+.m-0 {
+    margin: 0 !important;
+}
+
+.eq-acoes-right {
+    justify-content: flex-end;
 }

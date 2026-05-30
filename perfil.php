@@ -163,6 +163,7 @@ $nome_utilizador = $_SESSION['nome'];
         <li><a href="index.php#sobre">SOBRE NÓS</a></li>
         <li><a href="classes.php">AULAS</a></li>
         <li><a href="planos.php">PLANOS</a></li>
+        <li><a href="equipamentos.php">EQUIPAMENTOS</a></li>
         <li><a href="index.php#contactos">CONTACTOS</a></li>
         <li><a href="perfil.php" class="nav-user-greeting">OLÁ, <?php echo htmlspecialchars($nome_utilizador); ?></a></li>
         <li><a href="logout.php" class="nav-logout">SAIR</a></li>
@@ -282,6 +283,7 @@ $nome_utilizador = $_SESSION['nome'];
           <ul>
             <li><a href="index.php#sobre">• Sobre Nós</a></li>
             <li><a href="classes.php">• Aulas</a></li>
+            <li><a href="equipamentos.php">• Equipamentos</a></li>
           </ul>
         </div>
 

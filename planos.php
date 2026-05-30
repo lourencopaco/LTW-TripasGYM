@@ -91,6 +91,7 @@ if ($user_id) {
         <li><a href="index.php#sobre">SOBRE NÓS</a></li>
         <li><a href="classes.php">AULAS</a></li>
         <li><a href="planos.php" class="nav-active">PLANOS</a></li>
+        <li><a href="equipamentos.php">EQUIPAMENTOS</a></li>
         <li><a href="index.php#contactos">CONTACTOS</a></li>
         <?php if ($user_id): ?>
           <li class="nav-item-avatar">
@@ -242,6 +243,7 @@ if ($user_id) {
           <ul>
             <li><a href="index.php#sobre">• Sobre Nós</a></li>
             <li><a href="classes.php">• Aulas</a></li>
+            <li><a href="equipamentos.php">• Equipamentos</a></li>
         </ul>
         </div>
         <div class="footer-column">

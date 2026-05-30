@@ -56,6 +56,7 @@ $lista_socios = get_socios_com_planos();
                 <a href="admin_aulas.php" class="nav-item">📅 Aulas e Horários</a>
                 <a href="admin_modalidades.php" class="nav-item">🏷️ Gerir Modalidades</a>
                 <a href="admin_planos.php" class="nav-item active">💳 Planos de Inscrição</a>
+                <a href="admin_equipamentos.php" class="nav-item">🏋️ Equipamentos</a>
                 <a href="admin_avaliacoes.php" class="nav-item">⭐ Feedback dos Sócios</a>
                 <hr class="sidebar-divider">
                 <a href="index.php" class="nav-item view-site">🌐 Ver Site Público</a>
