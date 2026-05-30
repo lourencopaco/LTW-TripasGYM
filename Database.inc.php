@@ -13,14 +13,18 @@ function get_db(): PDO {
     return $db;
 }
 
-function criar_utilizador(string $username, string $password, string $nome, string $email, string $telemovel, int $id_plano): bool {
+// CORREÇÃO: Removido o 'int' antes de $id_plano e adicionada a lógica de conversão para null
+function criar_utilizador(string $username, string $password, string $nome, string $email, string $telemovel, $id_plano): bool {
     $hash = password_hash($password, PASSWORD_BCRYPT);
+    
+    // Se o plano for 0 (Nenhum), guardamos como NULL na base de dados para não quebrar a Foreign Key
+    $plano_val = ($id_plano === 0 || empty($id_plano)) ? null : (int)$id_plano;
     
     $stmt = get_db()->prepare(
         'INSERT INTO utilizador (username, password, nome, email, telemovel, id_plano) VALUES (?, ?, ?, ?, ?, ?)'
     );
     
-    return $stmt->execute([$username, $hash, $nome, $email, $telemovel, $id_plano]);
+    return $stmt->execute([$username, $hash, $nome, $email, $telemovel, $plano_val]);
 }
 
 function get_utilizador_by_username(string $username): array|false {
@@ -459,4 +463,25 @@ function get_todas_aulas_com_detalhes() {
             END, a.hora_inicio ASC
     ";
     return $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function admin_atualizar_utilizador(int $id, string $username, string $nome, string $email, string $telemovel, ?int $id_plano): bool {
+    $db = get_db();
+    $db->beginTransaction(); 
+    
+    try {
+        $stmt = $db->prepare('UPDATE utilizador SET username = ?, nome = ?, email = ?, telemovel = ?, id_plano = ? WHERE id = ?');
+        $stmt->execute([$username, $nome, $email, $telemovel, $id_plano, $id]);
+        
+        if ($id_plano === null) {
+            $stmt_aulas = $db->prepare('DELETE FROM inscricao WHERE id_utilizador = ?');
+            $stmt_aulas->execute([$id]);
+        }
+        
+        $db->commit(); 
+        return true;
+    } catch (Exception $e) {
+        $db->rollBack(); 
+        return false;
+    }
 }

@@ -8,7 +8,6 @@
     font-weight: bold;
 }
 
-/* Nova classe para as mensagens de erro (substitui o CSS inline) */
 .alert-danger-membro {
     background-color: #f8d7da;
     color: #721c24;
@@ -148,4 +147,94 @@
 
 .btn-toggle-admin-remove:hover {
     background-color: #23272b;
+}
+
+.form-membro-box {
+    margin-bottom: 25px;
+}
+
+.admin-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.admin-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.admin-form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111e47;
+}
+
+.admin-form-input {
+    padding: 8px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    font-size: 14px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+}
+
+.admin-form-input:focus {
+    border-color: #111e47;
+    outline: none;
+}
+
+.admin-form-actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.btn-submit-membro {
+    background-color: #111e47;
+    color: #ffffff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-submit-membro:hover {
+    background-color: #1b2d66;
+}
+
+.btn-cancelar-membro {
+    background-color: #e2e3e5;
+    color: #383d41;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-weight: bold;
+    text-align: center;
+    transition: background 0.2s;
+}
+
+.btn-cancelar-membro:hover {
+    background-color: #d6d8db;
+}
+
+.btn-edit-membro {
+    background-color: #ffcc00;
+    color: #111e47;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-weight: bold;
+    text-decoration: none;
+    font-size: 13px;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-edit-membro:hover {
+    opacity: 0.9;
 }
