@@ -9,6 +9,7 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_treinador']) || $_SESSI
 require_once 'Database.inc.php';
 
 $id_utilizador_logado = (int)$_SESSION['user_id'];
+$db = get_db();
 $minhas_aulas = get_aulas_por_treinador($id_utilizador_logado);
 ?>
 <!DOCTYPE html>
@@ -31,50 +32,56 @@ $minhas_aulas = get_aulas_por_treinador($id_utilizador_logado);
                 <small>Portal do Treinador</small>
             </div>
             <nav class="trainer-nav">
-                <a href="treinador.php" class="active">📋 Minhas Aulas</a>
-                <a href="treinador_avaliacoes.php" class="btn-yellow btn-feedback">⭐ O Meu Feedback</a>
+                <a href="treinador.php" class="active">👥 Meus Alunos</a>
+                <a href="treinador_aulas.php">✏️ Gerir Horários</a>
+                <a href="treinador_avaliacoes.php">⭐ O Meu Feedback</a>
                 <a href="index.php" class="view-site">🌐 Ver Website</a>
                 <a href="logout.php" class="logout">🚪 Terminar Sessão</a>
             </nav>
         </aside>
 
         <main class="trainer-main">
-            <div class="trainer-header">
-                <h1>Olá, Coach <?php echo htmlspecialchars($_SESSION['nome']); ?>!</h1>
-                <p>Aqui podes monitorizar as tuas aulas de grupo e consultar a lista de presenças dos teus alunos.</p>
-            </div>
+            <header class="trainer-header">
+                <div class="welcome-text"><strong>Painel do Treinador</strong></div>
+            </header>
 
-            <section class="trainer-section">
-                <h2 class="section-title">O Teu Calendário de Aulas</h2>
-                
+            <section class="trainer-content-box">
+                <div class="box-header">
+                    <h2>As Minhas Aulas & Alunos Inscritos</h2>
+                </div>
+
                 <div class="table-responsive">
-                    <table class="trainer-table">
+                    <table class="table-gym">
                         <thead>
                             <tr>
-                                <th>Dia da Semana</th>
-                                <th>Horário</th>
-                                <th>Modalidade</th>
-                                <th>Inscritos / Lotação</th>
-                                <th>Lista de Alunos Inscritos</th>
+                                <th>Modalidade / Horário</th>
+                                <th>Capacidade Máxima</th>
+                                <th>Alunos Inscritos</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($minhas_aulas)): ?>
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted">Ainda não tens nenhuma aula atribuída pelo Administrador.</td>
+                                    <td colspan="3" class="text-center-muted">Ainda não tens aulas atribuídas pelo Administrador.</td>
                                 </tr>
                             <?php else: ?>
-                                <?php foreach ($minhas_aulas as $aula): ?>
-                                    <?php 
-                                        $total_inscritos = contar_inscritos($aula['id']);
-                                        $alunos = get_alunos_inscritos_na_aula($aula['id']);
-                                    ?>
+                                <?php foreach ($minhas_aulas as $aula): 
+                                    $stmt_alunos = $db->prepare('
+                                        SELECT u.nome, u.telemovel 
+                                        FROM inscricao i
+                                        JOIN utilizador u ON i.id_utilizador = u.id
+                                        WHERE i.id_aula = ?
+                                    ');
+                                    $stmt_alunos->execute([$aula['id']]);
+                                    $alunos = $stmt_alunos->fetchAll();
+                                ?>
                                     <tr>
-                                        <td data-label="Dia:"><strong><?php echo htmlspecialchars($aula['dia_semana']); ?></strong></td>
-                                        <td data-label="Horário:"><?php echo htmlspecialchars($aula['hora_inicio']); ?></td>
-                                        <td data-label="Modalidade:"><?php echo htmlspecialchars($aula['modalidade']); ?></td>
-                                        <td data-label="Lotação:">
-                                            <span class="badge-vagas"><?php echo $total_inscritos; ?> / <?php echo $aula['capacidade_max']; ?></span>
+                                        <td data-label="Modalidade / Horário:">
+                                            <strong><?php echo htmlspecialchars($aula['modalidade'] ?? 'Aula'); ?></strong><br>
+                                            <small class="text-muted"><?php echo htmlspecialchars($aula['dia_semana']); ?> às <?php echo htmlspecialchars($aula['hora_inicio']); ?></small>
+                                        </td>
+                                        <td data-label="Capacidade Máxima:">
+                                            <span class="badge-vagas"><?php echo htmlspecialchars($aula['capacidade_max']); ?></span>
                                         </td>
                                         <td data-label="Alunos:">
                                             <?php if (empty($alunos)): ?>
@@ -98,8 +105,6 @@ $minhas_aulas = get_aulas_por_treinador($id_utilizador_logado);
                 </div>
             </section>
         </main>
-
     </div>
-
 </body>
 </html>

@@ -396,3 +396,67 @@ function get_avaliacoes_por_treinador($id_utilizador_treinador) {
     $stmt->execute([$id_utilizador_treinador]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+
+function get_aulas_por_treinador_para_gestao($id_utilizador_treinador) {
+    $db = get_db();
+    $query = "
+        SELECT a.id, m.nome AS modalidade, a.dia_semana, a.hora_inicio, a.capacidade_max,
+               (SELECT COUNT(*) FROM inscricao WHERE id_aula = a.id) AS vagas_ocupadas
+        FROM aula a
+        JOIN modalidade m ON a.id_modalidade = m.id
+        JOIN instrutor i ON a.id_instrutor = i.id
+        WHERE i.id_utilizador = ?
+        ORDER BY a.dia_semana, a.hora_inicio
+    ";
+    $stmt = $db->prepare($query);
+    $stmt->execute([$id_utilizador_treinador]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function get_aula_treinador_by_id($id_aula, $id_utilizador_treinador) {
+    $db = get_db();
+    $query = "
+        SELECT a.*, m.nome AS modalidade
+        FROM aula a
+        JOIN modalidade m ON a.id_modalidade = m.id
+        JOIN instrutor i ON a.id_instrutor = i.id
+        WHERE a.id = ? AND i.id_utilizador = ?
+    ";
+    $stmt = $db->prepare($query);
+    $stmt->execute([$id_aula, $id_utilizador_treinador]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+function get_todos_instrutores() {
+    $db = get_db();
+    $query = "
+        SELECT i.id, u.nome 
+        FROM instrutor i
+        JOIN utilizador u ON i.id_utilizador = u.id 
+        WHERE u.is_treinador = 1 
+        ORDER BY u.nome ASC
+    ";
+    return $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function get_todas_aulas_com_detalhes() {
+    $db = get_db();
+    $query = "
+        SELECT a.*, m.nome AS modalidade, u.nome AS instrutor
+        FROM aula a
+        INNER JOIN modalidade m ON a.id_modalidade = m.id
+        INNER JOIN instrutor i ON a.id_instrutor = i.id
+        INNER JOIN utilizador u ON i.id_utilizador = u.id
+        ORDER BY 
+            CASE a.dia_semana
+                WHEN 'Segunda' THEN 1 WHEN 'Segunda-feira' THEN 1
+                WHEN 'Terca' THEN 2   WHEN 'Terça-feira' THEN 2
+                WHEN 'Quarta' THEN 3  WHEN 'Quarta-feira' THEN 3
+                WHEN 'Quinta' THEN 4  WHEN 'Quinta-feira' THEN 4
+                WHEN 'Sexta' THEN 5   WHEN 'Sexta-feira' THEN 5
+                WHEN 'Sabado' THEN 6  WHEN 'Sábado' THEN 6
+                ELSE 7
+            END, a.hora_inicio ASC
+    ";
+    return $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
+}
