@@ -138,7 +138,7 @@ if (isset($_GET['editar'])) {
                 <section class="trainer-content-box">
                     <div class="box-header">
                         <h2>Editar: <?php echo htmlspecialchars($eq_editar['nome']); ?></h2>
-                        <a href="trainer_equipamentos.php" class="eq-btn-cancelar">✕ Cancelar</a>
+                        <a href="treinador_equipamentos.php" class="eq-btn-cancelar">✕ Cancelar</a>
                     </div>
                     <form method="POST" enctype="multipart/form-data" class="eq-form">
                         <input type="hidden" name="id" value="<?php echo $eq_editar['id']; ?>">
@@ -266,19 +266,23 @@ if (isset($_GET['editar'])) {
                                         };
                                     ?>
                                     <tr>
-                                        <td>#<?php echo $eq['id']; ?></td>
-                                        <td>
+                                        <td data-label="ID">#<?php echo $eq['id']; ?></td>
+                                        
+                                        <td data-label="Nome">
                                             <strong><?php echo htmlspecialchars($eq['nome']); ?></strong>
                                             <?php if (!empty($eq['descricao'])): ?>
                                                 <br>
                                                 <span class="eq-descricao-tabela"><?php echo htmlspecialchars($eq['descricao']); ?></span>
                                             <?php endif; ?>
                                         </td>
-                                        <td>
+                                        
+                                        <td data-label="Categoria">
                                             <span class="eq-cat-badge"><?php echo htmlspecialchars($eq['categoria']); ?></span>
                                         </td>
-                                        <td><?php echo $eq['quantidade']; ?></td>
-                                        <td>
+                                        
+                                        <td data-label="Qtd."><?php echo $eq['quantidade']; ?></td>
+                                        
+                                        <td data-label="Estado">
                                             <form method="POST" class="eq-form-estado">
                                                 <input type="hidden" name="id" value="<?php echo $eq['id']; ?>">
                                                 <select name="novo_estado" class="eq-select-estado <?php echo $estado_class; ?>">
@@ -292,7 +296,8 @@ if (isset($_GET['editar'])) {
                                                 <button type="submit" name="btn_estado" class="eq-btn-tick">✓</button>
                                             </form>
                                         </td>
-                                        <td class="eq-acoes-celula">
+                                        
+                                        <td data-label="Ações" class="eq-acoes-celula">
                                             <a href="?editar=<?php echo $eq['id']; ?>" class="eq-btn-editar">Editar</a>
                                             <form method="POST" onsubmit="return confirm('Apagar este equipamento?');">
                                                 <input type="hidden" name="id" value="<?php echo $eq['id']; ?>">

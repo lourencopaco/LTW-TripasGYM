@@ -1,6 +1,12 @@
 <?php
 session_start();
 
+// 🛠️ DICA DE MESTRE: Descomenta as 3 linhas abaixo se a página voltar a ficar em branco. 
+// O PHP vai deixar de esconder o jogo e diz-te exatamente em que linha está o erro!
+// ini_set('display_errors', 1);
+// ini_set('display_startup_errors', 1);
+// error_reporting(E_ALL);
+
 if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== 1) {
     header("Location: login.php");
     exit;
@@ -22,12 +28,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_apagar_aula'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_criar_aula'])) {
-    $id_mod        = (int)$_POST['modalidade'];
-    $id_ins        = (int)$_POST['id_instrutor'];
-    $id_equipamento = ($_POST['id_equipamento'] !== '') ? (int)$_POST['id_equipamento'] : null;
-    $dia           = $_POST['dia'];
-    $hora          = $_POST['hora'];
-    $cap           = (int)$_POST['capacidade'];
+    $id_mod         = (int)$_POST['modalidade'];
+    $id_ins         = (int)$_POST['id_instrutor'];
+    $id_equipamento = !empty($_POST['id_equipamento']) ? (int)$_POST['id_equipamento'] : null;
+    $dia            = $_POST['dia'];
+    $hora           = $_POST['hora'];
+    $cap            = (int)$_POST['capacidade'];
 
     try {
         $stmt = $db->prepare('INSERT INTO aula (id_modalidade, id_instrutor, id_equipamento, dia_semana, hora_inicio, capacidade_max) VALUES (?, ?, ?, ?, ?, ?)');
@@ -37,10 +43,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_criar_aula'])) {
         $mensagem = "Erro na Base de Dados: " . $e->getMessage();
     }
 }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_guardar_edicao'])) {
+    $id_aula        = (int)$_POST['id_aula'];
+    $id_mod         = (int)$_POST['modalidade'];
+    $id_ins         = (int)$_POST['id_instrutor'];
+    $id_equipamento = !empty($_POST['id_equipamento']) ? (int)$_POST['id_equipamento'] : null;
+    $dia            = $_POST['dia'];
+    $hora           = $_POST['hora'];
+    $cap            = (int)$_POST['capacidade'];
+
+    try {
+        $stmt_update = $db->prepare('
+            UPDATE aula 
+            SET id_modalidade = ?, id_instrutor = ?, id_equipamento = ?, dia_semana = ?, hora_inicio = ?, capacidade_max = ? 
+            WHERE id = ?
+        ');
+        $stmt_update->execute([$id_mod, $id_ins, $id_equipamento, $dia, $hora, $cap, $id_aula]);
+        $mensagem = "Aula atualizada com sucesso!";
+    } catch (Exception $e) {
+        $mensagem = "Erro ao atualizar a aula: " . $e->getMessage();
+    }
+}
+
+$aula_em_edicao = null;
+if (isset($_GET['editar'])) {
+    $id_editar = (int)$_GET['editar'];
+    $stmt_busca = $db->prepare('SELECT * FROM aula WHERE id = ?');
+    $stmt_busca->execute([$id_editar]);
+    $aula_em_edicao = $stmt_busca->fetch();
+}
 
 $aulas       = get_aulas();
 $modalidades = get_modalidades();
-$equipamentos = get_equipamentos();
+
+$equipamentos = [];
+if (function_exists('get_equipamentos')) {
+    $equipamentos = get_equipamentos();
+} else {
+    $equipamentos = $db->query('SELECT * FROM equipamento')->fetchAll();
+}
 
 $lista_instrutores = $db->query("
     SELECT instrutor.id, utilizador.nome
@@ -49,6 +90,15 @@ $lista_instrutores = $db->query("
     WHERE utilizador.is_treinador = 1
     ORDER BY utilizador.nome ASC
 ")->fetchAll();
+
+$dias_semana = [
+    'Segunda' => 'Segunda-feira',
+    'Terca'   => 'Terça-feira',
+    'Quarta'  => 'Quarta-feira',
+    'Quinta'  => 'Quinta-feira',
+    'Sexta'   => 'Sexta-feira',
+    'Sabado'  => 'Sábado'
+];
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -89,73 +139,147 @@ $lista_instrutores = $db->query("
                 <div class="alert-success-aula"><?php echo htmlspecialchars($mensagem); ?></div>
             <?php endif; ?>
 
-            <section class="admin-content-box box-create-aula">
-                <div class="box-header">
-                    <h2>Agendar Nova Aula</h2>
-                </div>
-                <form method="POST" class="form-criar-aula">
-                    <div>
-                        <label class="form-label-aula">Modalidade:</label>
-                        <select name="modalidade" required class="input-aula w-modalidade">
-                            <option value="">(Escolher)</option>
-                            <?php foreach ($modalidades as $mod): ?>
-                                <option value="<?php echo $mod['id']; ?>">
-                                    <?php echo htmlspecialchars($mod['nome']); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
+            <?php if ($aula_em_edicao): ?>
+                <!-- ========================= FORMULÁRIO DE EDIÇÃO ========================= -->
+                <section class="admin-content-box box-create-aula">
+                    <div class="box-header">
+                        <h2>Editar Aula #<?php echo $aula_em_edicao['id']; ?></h2>
                     </div>
-                    <div>
-                        <label class="form-label-aula">Treinador:</label>
-                        <select name="id_instrutor" required class="input-aula w-modalidade">
-                            <?php if (count($lista_instrutores) > 0): ?>
-                                <option value="">(Escolher Treinador)</option>
-                                <?php foreach ($lista_instrutores as $ins): ?>
-                                    <option value="<?php echo $ins['id']; ?>">
-                                        <?php echo htmlspecialchars($ins['nome']); ?>
+                    <form method="POST" class="form-criar-aula">
+                        <input type="hidden" name="id_aula" value="<?php echo $aula_em_edicao['id']; ?>">
+                        
+                        <div>
+                            <label class="form-label-aula">Modalidade:</label>
+                            <select name="modalidade" required class="input-aula w-modalidade">
+                                <option value="">(Escolher)</option>
+                                <?php foreach ($modalidades as $mod): ?>
+                                    <option value="<?php echo $mod['id']; ?>" <?php echo ($mod['id'] == $aula_em_edicao['id_modalidade']) ? 'selected' : ''; ?>>
+                                        <?php echo htmlspecialchars($mod['nome']); ?>
                                     </option>
                                 <?php endforeach; ?>
-                            <?php else: ?>
-                                <option value="" disabled selected>Nenhum treinador disponível</option>
-                            <?php endif; ?>
-                        </select>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label-aula">Treinador:</label>
+                            <select name="id_instrutor" required class="input-aula w-modalidade">
+                                <?php if (count($lista_instrutores) > 0): ?>
+                                    <option value="">(Escolher Treinador)</option>
+                                    <?php foreach ($lista_instrutores as $ins): ?>
+                                        <option value="<?php echo $ins['id']; ?>" <?php echo ($ins['id'] == $aula_em_edicao['id_instrutor']) ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars($ins['nome']); ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <option value="" disabled selected>Nenhum treinador disponível</option>
+                                <?php endif; ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label-aula">Equipamento (opcional):</label>
+                            <select name="id_equipamento" class="input-aula w-modalidade">
+                                <option value="">Sem equipamento específico</option>
+                                <?php foreach ($equipamentos as $eq): ?>
+                                    <option value="<?php echo $eq['id']; ?>" <?php echo ($eq['id'] == $aula_em_edicao['id_equipamento']) ? 'selected' : ''; ?>>
+                                        <?php echo htmlspecialchars($eq['nome']); ?> (<?php echo htmlspecialchars($eq['estado']); ?>)
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label-aula">Dia da Semana:</label>
+                            <select name="dia" required class="input-aula w-dia">
+                                <?php 
+                                foreach ($dias_semana as $val => $label) {
+                                    $selected = ($val === $aula_em_edicao['dia_semana'] || $label === $aula_em_edicao['dia_semana']) ? 'selected' : '';
+                                    echo "<option value=\"$val\" $selected>$label</option>";
+                                }
+                                ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label-aula">Hora:</label>
+                            <input type="time" name="hora" value="<?php echo htmlspecialchars($aula_em_edicao['hora_inicio']); ?>" required class="input-time-aula">
+                        </div>
+                        <div>
+                            <label class="form-label-aula">Lotação Max:</label>
+                            <input type="number" name="capacidade" min="1" value="<?php echo htmlspecialchars($aula_em_edicao['capacidade_max']); ?>" required class="input-aula w-capacidade">
+                        </div>
+                        <div class="form-actions-aula" style="display: flex; gap: 10px; align-items: flex-end;">
+                            <button type="submit" name="btn_guardar_edicao" class="btn-add-aula">💾 Guardar Alterações</button>
+                            <a href="admin_aulas.php" class="btn-cancel-aula" style="padding: 10px 15px; background: #e0e0e0; color: #333; text-decoration: none; border-radius: 5px; font-weight: bold;">Cancelar</a>
+                        </div>
+                    </form>
+                </section>
+
+            <?php else: ?>
+                <!-- ========================= FORMULÁRIO DE CRIAÇÃO ========================= -->
+                <section class="admin-content-box box-create-aula">
+                    <div class="box-header">
+                        <h2>Agendar Nova Aula</h2>
                     </div>
-                    <div>
-                        <label class="form-label-aula">Equipamento (opcional):</label>
-                        <select name="id_equipamento" class="input-aula w-modalidade">
-                            <option value="">Sem equipamento específico</option>
-                            <?php foreach ($equipamentos as $eq): ?>
-                                <option value="<?php echo $eq['id']; ?>">
-                                    <?php echo htmlspecialchars($eq['nome']); ?>
-                                    (<?php echo htmlspecialchars($eq['estado']); ?>)
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="form-label-aula">Dia da Semana:</label>
-                        <select name="dia" required class="input-aula w-dia">
-                            <option value="Segunda">Segunda-feira</option>
-                            <option value="Terca">Terça-feira</option>
-                            <option value="Quarta">Quarta-feira</option>
-                            <option value="Quinta">Quinta-feira</option>
-                            <option value="Sexta">Sexta-feira</option>
-                            <option value="Sabado">Sábado</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="form-label-aula">Hora:</label>
-                        <input type="time" name="hora" required class="input-time-aula">
-                    </div>
-                    <div>
-                        <label class="form-label-aula">Lotação Max:</label>
-                        <input type="number" name="capacidade" min="1" value="20" required class="input-aula w-capacidade">
-                    </div>
-                    <div>
-                        <button type="submit" name="btn_criar_aula" class="btn-add-aula">+ CRIAR AULA</button>
-                    </div>
-                </form>
-            </section>
+                    <form method="POST" class="form-criar-aula">
+                        <div>
+                            <label class="form-label-aula">Modalidade:</label>
+                            <select name="modalidade" required class="input-aula w-modalidade">
+                                <option value="">(Escolher)</option>
+                                <?php foreach ($modalidades as $mod): ?>
+                                    <option value="<?php echo $mod['id']; ?>">
+                                        <?php echo htmlspecialchars($mod['nome']); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label-aula">Treinador:</label>
+                            <select name="id_instrutor" required class="input-aula w-modalidade">
+                                <?php if (count($lista_instrutores) > 0): ?>
+                                    <option value="">(Escolher Treinador)</option>
+                                    <?php foreach ($lista_instrutores as $ins): ?>
+                                        <option value="<?php echo $ins['id']; ?>">
+                                            <?php echo htmlspecialchars($ins['nome']); ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <option value="" disabled selected>Nenhum treinador disponível</option>
+                                <?php endif; ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label-aula">Equipamento (opcional):</label>
+                            <select name="id_equipamento" class="input-aula w-modalidade">
+                                <option value="">Sem equipamento específico</option>
+                                <?php foreach ($equipamentos as $eq): ?>
+                                    <option value="<?php echo $eq['id']; ?>">
+                                        <?php echo htmlspecialchars($eq['nome']); ?> (<?php echo htmlspecialchars($eq['estado']); ?>)
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label-aula">Dia da Semana:</label>
+                            <select name="dia" required class="input-aula w-dia">
+                                <option value="Segunda">Segunda-feira</option>
+                                <option value="Terca">Terça-feira</option>
+                                <option value="Quarta">Quarta-feira</option>
+                                <option value="Quinta">Quinta-feira</option>
+                                <option value="Sexta">Sexta-feira</option>
+                                <option value="Sabado">Sábado</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label-aula">Hora:</label>
+                            <input type="time" name="hora" required class="input-time-aula">
+                        </div>
+                        <div>
+                            <label class="form-label-aula">Lotação Max:</label>
+                            <input type="number" name="capacidade" min="1" value="20" required class="input-aula w-capacidade">
+                        </div>
+                        <div>
+                            <button type="submit" name="btn_criar_aula" class="btn-add-aula">+ CRIAR AULA</button>
+                        </div>
+                    </form>
+                </section>
+            <?php endif; ?>
 
             <section class="admin-content-box">
                 <div class="box-header">
@@ -179,7 +303,12 @@ $lista_instrutores = $db->query("
                                 <tr><td colspan="7" class="text-center">Não existem aulas criadas.</td></tr>
                             <?php else: ?>
                                 <?php foreach ($aulas as $aula): ?>
-                                    <?php $vagas_ocupadas = contar_inscritos($aula['id']); ?>
+                                    <?php 
+                                        // Substituição da função contar_inscritos pela query direta para não dar Erro Fatal
+                                        $stmt_vagas = $db->prepare('SELECT COUNT(*) FROM inscricao WHERE id_aula = ?');
+                                        $stmt_vagas->execute([$aula['id']]);
+                                        $vagas_ocupadas = $stmt_vagas->fetchColumn(); 
+                                    ?>
                                     <tr>
                                         <td><strong><?php echo htmlspecialchars($aula['modalidade']); ?></strong></td>
                                         <td><?php echo htmlspecialchars($aula['instrutor'] ?? 'Não atribuído'); ?></td>
@@ -198,10 +327,12 @@ $lista_instrutores = $db->query("
                                             </span>
                                         </td>
                                         <td>
-                                            <form method="POST" onsubmit="return confirm('Apagar esta aula?');">
-                                                <input type="hidden" name="id_aula" value="<?php echo $aula['id']; ?>">
-                                                <button type="submit" name="btn_apagar_aula" class="btn-delete-aula">Apagar</button>
-                                            </form>
+                                            <div style="display: flex; gap: 8px; justify-content: center;">
+                                                <a href="admin_aulas.php?editar=<?php echo $aula['id']; ?>" class="btn-edit-aula">Editar</a>                                                <form method="POST" onsubmit="return confirm('Apagar esta aula?');" style="margin: 0;">
+                                                    <input type="hidden" name="id_aula" value="<?php echo $aula['id']; ?>">
+                                                    <button type="submit" name="btn_apagar_aula" class="btn-delete-aula">Apagar</button>
+                                                </form>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
