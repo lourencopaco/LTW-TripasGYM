@@ -313,4 +313,4 @@ $nome_utilizador = $_SESSION['nome'];
     });
   </script>
 </body>
-</html>
+</html>x 
