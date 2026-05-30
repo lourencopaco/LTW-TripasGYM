@@ -169,7 +169,7 @@ $aulas_do_treinador = $stmt_aulas->fetchAll(PDO::FETCH_ASSOC);
 
     <section class="admin-content-box mt-40">
         <div class="box-header">
-            <h2>Aulas de <?= htmlspecialchars($treinador['nome']) ?></h2>
+            <h2>Aulas lecionadas por <?= htmlspecialchars($treinador['nome']) ?></h2>
         </div>
         
         <div class="table-responsive trainer-classes-table">
@@ -189,10 +189,21 @@ $aulas_do_treinador = $stmt_aulas->fetchAll(PDO::FETCH_ASSOC);
                         <?php foreach ($aulas_do_treinador as $aula): ?>
                             <?php 
                                 $ja_inscrito = in_array($aula['id'], $minhas_inscricoes);
+                                
+                                $dias_formatados = [
+                                    'Segunda' => 'Segunda-feira',
+                                    'Terca'   => 'Terça-feira',
+                                    'Quarta'  => 'Quarta-feira',
+                                    'Quinta'  => 'Quinta-feira',
+                                    'Sexta'   => 'Sexta-feira',
+                                    'Sabado'  => 'Sábado',
+                                    'Domingo' => 'Domingo'
+                                ];
+                                $dia_bonito = $dias_formatados[$aula['dia_semana']] ?? $aula['dia_semana'];
                             ?>
                             <tr>
                                 <td class="td-modalidade"><?= htmlspecialchars($aula['modalidade']) ?></td>
-                                <td><?= htmlspecialchars($aula['dia_semana']) ?></td>
+                                <td><?= htmlspecialchars($dia_bonito) ?></td>
                                 <td><?= htmlspecialchars($aula['hora_inicio']) ?></td>
                                 <td>
                                     <?php if ($ja_inscrito): ?>
