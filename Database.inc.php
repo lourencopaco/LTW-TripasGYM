@@ -485,3 +485,60 @@ function admin_atualizar_utilizador(int $id, string $username, string $nome, str
         return false;
     }
 }
+
+function verificar_e_criar_tabela_equipamentos(): void {
+    $db = get_db();
+    try {
+        $db->exec("
+            CREATE TABLE IF NOT EXISTS equipamento (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nome TEXT NOT NULL,
+                categoria TEXT DEFAULT 'Geral',
+                descricao TEXT,
+                quantidade INTEGER DEFAULT 1,
+                estado TEXT DEFAULT 'Disponível',
+                imagem TEXT
+            )
+        ");
+    } catch (Exception $e) {}
+}
+verificar_e_criar_tabela_equipamentos();
+
+function get_equipamentos(): array {
+    return get_db()->query('SELECT * FROM equipamento ORDER BY categoria ASC, nome ASC')->fetchAll();
+}
+
+function get_equipamento_by_id(int $id): array|false {
+    $stmt = get_db()->prepare('SELECT * FROM equipamento WHERE id = ?');
+    $stmt->execute([$id]);
+    return $stmt->fetch();
+}
+
+function get_categorias_equipamentos(): array {
+    $stmt = get_db()->query('SELECT DISTINCT categoria FROM equipamento WHERE categoria IS NOT NULL AND categoria != "" ORDER BY categoria ASC');
+    $categorias = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $categorias[] = $row['categoria'];
+    }
+    return $categorias;
+}
+
+function criar_equipamento(string $nome, string $categoria, string $descricao, int $quantidade, string $estado, string $imagem): bool {
+    $stmt = get_db()->prepare('INSERT INTO equipamento (nome, categoria, descricao, quantidade, estado, imagem) VALUES (?, ?, ?, ?, ?, ?)');
+    return $stmt->execute([$nome, $categoria, $descricao, $quantidade, $estado, $imagem]);
+}
+
+function editar_equipamento(int $id, string $nome, string $categoria, string $descricao, int $quantidade, string $estado, string $imagem): bool {
+    $stmt = get_db()->prepare('UPDATE equipamento SET nome = ?, categoria = ?, descricao = ?, quantidade = ?, estado = ?, imagem = ? WHERE id = ?');
+    return $stmt->execute([$nome, $categoria, $descricao, $quantidade, $estado, $imagem, $id]);
+}
+
+function apagar_equipamento(int $id): bool {
+    $stmt = get_db()->prepare('DELETE FROM equipamento WHERE id = ?');
+    return $stmt->execute([$id]);
+}
+
+function alterar_estado_equipamento(int $id, string $estado): bool {
+    $stmt = get_db()->prepare('UPDATE equipamento SET estado = ? WHERE id = ?');
+    return $stmt->execute([$estado, $id]);
+}

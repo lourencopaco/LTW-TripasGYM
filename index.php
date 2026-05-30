@@ -38,6 +38,7 @@ try {
       <li><a href="index.php#sobre">SOBRE NÓS</a></li>
       <li><a href="classes.php">AULAS</a></li>
       <li><a href="planos.php">PLANOS</a></li>
+      <li><a href="equipamentos.php">EQUIPAMENTOS</a></li>
       <li><a href="index.php#contactos">CONTACTOS</a></li>
   
     <?php if (isset($_SESSION['user_id'])): ?>
@@ -154,6 +155,7 @@ try {
           <ul>
             <li><a href="#sobre">• Sobre Nós</a></li>
             <li><a href="classes.php">• Aulas</a></li>
+            <li><a href="equipamentos.php">• Equipamentos</a></li>
           </ul>
         </div>
 

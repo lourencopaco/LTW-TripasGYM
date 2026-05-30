@@ -131,6 +131,7 @@ if ($user_id) {
         <li><a href="index.php#sobre">SOBRE NÓS</a></li>
         <li><a href="classes.php" class="nav-active">AULAS</a></li>
         <li><a href="planos.php">PLANOS</a></li>
+        <li><a href="equipamentos.php">EQUIPAMENTOS</a></li>
         <li><a href="index.php#contactos">CONTACTOS</a></li>
     
         <?php if ($user_id): ?>
@@ -177,6 +178,10 @@ if ($user_id) {
           </div>
         <?php endforeach; ?>
       <?php endif; ?>
+    </div>
+
+    <div class="cta-equipamentos">
+        <a href="equipamentos.php" class="btn-dark">🏋️ VER EQUIPAMENTOS DO GINÁSIO</a>
     </div>
 
     <div class="titulo-centrado-com-linhas mt-60">
@@ -343,6 +348,7 @@ if ($user_id) {
           <ul>
             <li><a href="index.php#sobre">• Sobre Nós</a></li>
             <li><a href="classes.php">• Aulas</a></li>
+            <li><a href="equipamentos.php">• Equipamentos</a></li>
           </ul>
         </div>
         <div class="footer-column">

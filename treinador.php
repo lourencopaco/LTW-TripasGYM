@@ -35,6 +35,7 @@ $minhas_aulas = get_aulas_por_treinador($id_utilizador_logado);
                 <a href="treinador.php" class="active">👥 Meus Alunos</a>
                 <a href="treinador_aulas.php">✏️ Gerir Horários</a>
                 <a href="treinador_avaliacoes.php">⭐ O Meu Feedback</a>
+                <a href="treinador_equipamentos.php" >🏋️ Equipamentos</a> 
                 <a href="index.php" class="view-site">🌐 Ver Website</a>
                 <a href="logout.php" class="logout">🚪 Terminar Sessão</a>
             </nav>
