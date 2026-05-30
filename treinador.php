@@ -10,7 +10,28 @@ require_once 'Database.inc.php';
 
 $id_utilizador_logado = (int)$_SESSION['user_id'];
 $db = get_db();
+
+$mensagem_eq = "";
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_atualizar_eq'])) {
+    $id_eq = (int)$_POST['id_eq'];
+    $novo_estado = $_POST['novo_estado'];
+    
+    if (in_array($novo_estado, ['Disponível', 'Em Manutenção', 'Fora de Serviço'])) {
+        try {
+            $stmt_update = $db->prepare('UPDATE equipamento SET estado = ? WHERE id = ?');
+            $stmt_update->execute([$novo_estado, $id_eq]);
+            $mensagem_eq = "Estado do equipamento atualizado com sucesso!";
+        } catch (PDOException $e) {
+            $mensagem_eq = "Erro ao atualizar equipamento.";
+        }
+    }
+}
+
 $minhas_aulas = get_aulas_por_treinador($id_utilizador_logado);
+
+$stmt_eq = $db->query('SELECT * FROM equipamento');
+$equipamentos = $stmt_eq->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -35,6 +56,7 @@ $minhas_aulas = get_aulas_por_treinador($id_utilizador_logado);
                 <a href="treinador.php" class="active">👥 Meus Alunos</a>
                 <a href="treinador_aulas.php">✏️ Gerir Horários</a>
                 <a href="treinador_avaliacoes.php">⭐ O Meu Feedback</a>
+                <a href="treinador_equipamentos.php">⚙️ Equipamentos</a>                 
                 <a href="index.php" class="view-site">🌐 Ver Website</a>
                 <a href="logout.php" class="logout">🚪 Terminar Sessão</a>
             </nav>
@@ -104,7 +126,3 @@ $minhas_aulas = get_aulas_por_treinador($id_utilizador_logado);
                     </table>
                 </div>
             </section>
-        </main>
-    </div>
-</body>
-</html>

@@ -68,6 +68,7 @@ if (isset($_GET['editar'])) {
                 <a href="treinador.php">👥 Meus Alunos</a>
                 <a href="treinador_aulas.php" class="active">✏️ Gerir Horários</a>
                 <a href="treinador_avaliacoes.php">⭐ O Meu Feedback</a>
+                <a href="treinador_equipamentos.php">⚙️ Equipamentos</a> 
                 <a href="index.php" class="view-site">🌐 Ver Website</a>
                 <a href="logout.php" class="logout">🚪 Terminar Sessão</a>
             </nav>
