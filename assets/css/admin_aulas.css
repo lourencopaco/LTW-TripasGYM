@@ -58,8 +58,14 @@
     padding: 11px 20px;
     border-radius: 4px;
     font-weight: bold;
+    font-size: 14px; 
+    font-family: inherit; 
     cursor: pointer;
     transition: background-color 0.2s;
+    display: inline-flex; 
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
 }
 
 .btn-add-aula:hover {
@@ -92,4 +98,54 @@
 
 .text-center {
     text-align: center;
+}
+
+.action-buttons-container {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.form-inline-action {
+    margin: 0;
+}
+
+.btn-edit-aula {
+    background-color: #3b82f6;
+    color: #ffffff;
+    padding: 6px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-edit-aula:hover {
+    background-color: #2563eb;
+}
+
+.btn-cancel-aula {
+    background-color: #6c757d;
+    color: #ffffff;
+    padding: 11px 20px; 
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    transition: background-color 0.2s ease;
+    display: inline-flex; 
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.btn-cancel-aula:hover {
+    background-color: #5c636a;
+}
+
+.form-actions-aula {
+    display: flex;
+    gap: 15px;
+    align-items: center;
 }
