@@ -465,3 +465,16 @@ footer {
     background-color: #fcd34d;
     color: #333;
 }
+
+/* --- ESTILO DO LINK DO TREINADOR NA LISTA DE AULAS --- */
+.link-treinador {
+    color: #111e47; /* Azul escuro do TripasGYM */
+    text-decoration: underline;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.link-treinador:hover {
+    color: #ffcc00; /* Fica amarelo quando passas o rato por cima */
+}
+

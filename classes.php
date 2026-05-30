@@ -1,8 +1,6 @@
 <?php
 require_once 'Database.inc.php';
 
-// Se escolheste o "Método 2" no passo anterior para forçar a criação da tabela, descomenta a linha abaixo:
-// criar_tabela_avaliacoes(); 
 
 session_start();
 
@@ -37,14 +35,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user_id) {
             $erro = "Erro ao cancelar a inscrição.";
         }
     } 
-    // NOVO: Lógica para processar a avaliação da aula
     elseif (isset($_POST['btn_avaliar_aula'])) {
         $id_aula_avaliar = (int)$_POST['id_aula'];
         $nota = (int)$_POST['classificacao'];
         $comentario = trim($_POST['comentario']);
         
         if ($nota >= 0 && $nota <= 5) {
-            // Verifica se as funções do Database.inc.php foram bem adicionadas (Passo 2)
             if (function_exists('guardar_avaliacao_aula')) {
                 guardar_avaliacao_aula($user_id, $id_aula_avaliar, $nota, $comentario);
                 $mensagem = "A tua avaliação foi guardada com sucesso! Obrigado pelo feedback.";
@@ -176,7 +172,16 @@ try {
                     <h3><?= htmlspecialchars($aula['modalidade'] ?? 'Aula Geral') ?></h3>
                     <p class="aula-info"><strong>Dia:</strong> <?= htmlspecialchars($aula['dia_semana']) ?></p>
                     <p class="aula-info"><strong>Hora:</strong> <?= htmlspecialchars($aula['hora_inicio']) ?></p>
-                    <p class="aula-info"><strong>Instrutor:</strong> <?= htmlspecialchars($aula['instrutor'] ?? 'A definir') ?></p>
+                    
+                    <p class="aula-info"><strong>Instrutor:</strong> 
+                        <?php if (!empty($aula['id_instrutor'])): ?>
+                            <a href="treinador_detalhe.php?id=<?= $aula['id_instrutor'] ?>" class="link-treinador">
+                                <?= htmlspecialchars($aula['instrutor'] ?? 'A definir') ?>
+                            </a>
+                        <?php else: ?>
+                            <?= htmlspecialchars($aula['instrutor'] ?? 'A definir') ?>
+                        <?php endif; ?>
+                    </p>
                     
                     <div class="vagas-info <?= $is_cheio ? 'vagas-cheio' : 'vagas-livres' ?>">
                         <?= $inscritos ?> / <?= $capacidade ?> Inscritos

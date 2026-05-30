@@ -190,3 +190,23 @@
     color: #666;
     font-weight: normal;
 }
+
+/* --- SECÇÃO DO TREINADOR NO PERFIL --- */
+.perfil-divider {
+    border: 0;
+    height: 1px;
+    background: #ccc;
+    margin: 30px 0 20px 0;
+}
+
+.input-perfil-textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical; /* Permite ao utilizador esticar a caixa apenas para baixo */
+    min-height: 100px;
+}

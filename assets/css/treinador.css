@@ -265,3 +265,135 @@
         box-sizing: border-box;
     }
 }
+
+.btn-voltar-link {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.trainer-card-wrapper {
+    padding: 30px;
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.trainer-photo-col {
+    flex: 0 0 auto;
+    padding: 0;
+    box-shadow: none;
+    background: transparent;
+    text-align: center;
+}
+
+.trainer-foto-margin {
+    margin: 0;
+}
+
+.foto-treinador-lg {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+}
+
+.placeholder-lg {
+    width: 150px;
+    height: 150px;
+    font-size: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.trainer-info-col {
+    flex: 1;
+    min-width: 280px;
+}
+
+.trainer-name-title {
+    margin: 0 0 15px 0;
+    color: #111e47;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.trainer-bio-text {
+    color: #555;
+    line-height: 1.6;
+    font-size: 15px;
+    margin-bottom: 20px;
+    white-space: pre-wrap;
+}
+
+.trainer-bio-empty {
+    color: #888;
+    font-style: italic;
+    margin-bottom: 20px;
+}
+
+.trainer-tags-section {
+    margin-top: 15px;
+}
+
+.trainer-tags-title {
+    color: #111e47;
+}
+
+.trainer-tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.tag-spec {
+    background: #eee;
+    color: #333;
+    padding: 4px 10px;
+    border-radius: 15px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.tag-cert {
+    background: #fff9e6;
+    color: #b38f00;
+    padding: 4px 10px;
+    border-radius: 15px;
+    font-size: 13px;
+    font-weight: bold;
+    border: 1px solid #ffcc00;
+}
+
+.trainer-classes-table {
+    margin-top: 0;
+    padding: 0;
+}
+
+.td-modalidade {
+    color: #111e47;
+    font-weight: bold;
+}
+
+.btn-action-small {
+    padding: 6px 12px;
+    font-size: 13px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.p-20 {
+    padding: 20px;
+}
+
+.badge-status-inscrito {
+    background-color: #e6f4ea;
+    color: #137333;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-block;
+    border: 1px solid #ceead6;
+}
