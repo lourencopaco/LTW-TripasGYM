@@ -91,14 +91,12 @@ try {
                     </div>
                 </div>
 
-                <div class="stat-card stat-card-clicavel">
-                    <a href="admin_equipamentos.php" class="stat-card-link">
-                        <div class="stat-icon">⚙️</div>
-                        <div class="stat-info">
-                            <h3><?php echo $totalEquipamentosDisponiveis; ?></h3>
-                            <p>Equipamentos Disponíveis</p>
-                        </div>
-                    </a>
+                <div class="stat-card">
+                    <div class="stat-icon">⚙️</div>
+                    <div class="stat-info">
+                        <h3><?php echo $totalEquipamentosDisponiveis; ?></h3>
+                        <p>Equipamentos Disponíveis</p>
+                    </div>
                 </div>
             </section>
 
