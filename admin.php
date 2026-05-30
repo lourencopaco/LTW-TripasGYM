@@ -12,11 +12,14 @@ try {
     $db = get_db();
     
     $totalMembros = $db->query("SELECT COUNT(*) FROM utilizador WHERE is_admin = 0 AND (id_plano IS NULL OR id_plano = 0)")->fetchColumn();
-    
-    $totalSocios = $db->query("SELECT COUNT(*) FROM utilizador WHERE is_admin = 0 AND id_plano > 0")->fetchColumn();
-    
-    $totalAulas = $db->query("SELECT COUNT(*) FROM aula")->fetchColumn();
-    
+    $totalSocios  = $db->query("SELECT COUNT(*) FROM utilizador WHERE is_admin = 0 AND id_plano > 0")->fetchColumn();
+    $totalAulas   = $db->query("SELECT COUNT(*) FROM aula")->fetchColumn();
+
+    $totalEquipamentosDisponiveis = 0;
+    try {
+        $totalEquipamentosDisponiveis = $db->query("SELECT COUNT(*) FROM equipamento WHERE estado = 'Disponível'")->fetchColumn();
+    } catch (Exception $e) {}
+
     $ultimosRegistos = $db->query("SELECT id, username, nome, email, id_plano FROM utilizador WHERE is_admin = 0 ORDER BY id DESC LIMIT 5")->fetchAll();
 
 } catch (Exception $e) {
@@ -40,13 +43,13 @@ try {
             <div class="sidebar-logo">
                 🏋️ TRIPAS<span>GYM</span> <small class="badge-admin">ADMIN</small>
             </div>
-            
             <nav class="sidebar-nav">
                 <a href="admin.php" class="nav-item active">📊 Visão Geral</a>
                 <a href="admin_membros.php" class="nav-item">👥 Gerir Utilizadores</a>
                 <a href="admin_aulas.php" class="nav-item">📅 Aulas e Horários</a>
                 <a href="admin_modalidades.php" class="nav-item">🏷️ Gerir Modalidades</a>
                 <a href="admin_planos.php" class="nav-item">💳 Planos de Inscrição</a>
+                <a href="admin_equipamentos.php" class="nav-item">🏋️ Equipamentos</a>
                 <a href="admin_avaliacoes.php" class="nav-item">⭐ Feedback dos Sócios</a>
                 <hr class="sidebar-divider">
                 <a href="index.php" class="nav-item view-site">🌐 Ver Site Público</a>
@@ -87,6 +90,16 @@ try {
                         <p>Aulas Criadas</p>
                     </div>
                 </div>
+
+                <div class="stat-card stat-card-clicavel">
+                    <a href="admin_equipamentos.php" class="stat-card-link">
+                        <div class="stat-icon">⚙️</div>
+                        <div class="stat-info">
+                            <h3><?php echo $totalEquipamentosDisponiveis; ?></h3>
+                            <p>Equipamentos Disponíveis</p>
+                        </div>
+                    </a>
+                </div>
             </section>
 
             <section class="admin-content-box">
@@ -94,7 +107,6 @@ try {
                     <h2>Últimos Registos</h2>
                     <span class="subtext">Últimas 5 inscrições no site</span>
                 </div>
-                
                 <div class="table-responsive">
                     <table class="admin-table">
                         <thead>

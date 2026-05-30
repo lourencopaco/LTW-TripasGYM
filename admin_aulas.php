@@ -22,40 +22,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_apagar_aula'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_criar_aula'])) {
-    $id_mod = (int)$_POST['modalidade'];
-    $id_ins = (int)$_POST['id_instrutor']; 
-    $dia = $_POST['dia'];
-    $hora = $_POST['hora'];
-    $cap = (int)$_POST['capacidade'];
+    $id_mod        = (int)$_POST['modalidade'];
+    $id_ins        = (int)$_POST['id_instrutor'];
+    $id_equipamento = ($_POST['id_equipamento'] !== '') ? (int)$_POST['id_equipamento'] : null;
+    $dia           = $_POST['dia'];
+    $hora          = $_POST['hora'];
+    $cap           = (int)$_POST['capacidade'];
 
     try {
-        $stmt = $db->prepare('INSERT INTO aula (id_modalidade, id_instrutor, dia_semana, hora_inicio, capacidade_max) VALUES (?, ?, ?, ?, ?)');
-        $stmt->execute([$id_mod, $id_ins, $dia, $hora, $cap]);
-        $mensagem = "Nova aula adicionada ao calendário com o treinador atribuído!";
+        $stmt = $db->prepare('INSERT INTO aula (id_modalidade, id_instrutor, id_equipamento, dia_semana, hora_inicio, capacidade_max) VALUES (?, ?, ?, ?, ?, ?)');
+        $stmt->execute([$id_mod, $id_ins, $id_equipamento, $dia, $hora, $cap]);
+        $mensagem = "Nova aula adicionada!";
     } catch (Exception $e) {
         $mensagem = "Erro na Base de Dados: " . $e->getMessage();
     }
 }
 
-$aulas = get_aulas(); 
-$modalidades = get_modalidades(); 
+$aulas       = get_aulas();
+$modalidades = get_modalidades();
+$equipamentos = get_equipamentos();
 
 $lista_instrutores = $db->query("
-    SELECT instrutor.id, utilizador.nome 
-    FROM instrutor 
-    JOIN utilizador ON instrutor.id_utilizador = utilizador.id 
-    WHERE utilizador.is_treinador = 1 
+    SELECT instrutor.id, utilizador.nome
+    FROM instrutor
+    JOIN utilizador ON instrutor.id_utilizador = utilizador.id
+    WHERE utilizador.is_treinador = 1
     ORDER BY utilizador.nome ASC
 ")->fetchAll();
-
-$dias_semana = [
-    'Segunda' => 'Segunda-feira',
-    'Terca' => 'Terça-feira',
-    'Quarta' => 'Quarta-feira',
-    'Quinta' => 'Quinta-feira',
-    'Sexta' => 'Sexta-feira',
-    'Sabado' => 'Sábado'
-];
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -63,14 +56,14 @@ $dias_semana = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerir Aulas — TripasGYM Admin</title>
-    <link class="css-link" rel="stylesheet" href="assets/css/style.css">
-    <link class="css-link" rel="stylesheet" href="assets/css/admin.css">
-    <link class="css-link" rel="stylesheet" href="assets/css/admin_aulas.css"> 
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/admin.css">
+    <link rel="stylesheet" href="assets/css/admin_aulas.css">
 </head>
 <body class="admin-body">
 
     <div class="admin-container">
-        
+
         <aside class="admin-sidebar">
             <div class="sidebar-logo">🏋️ TRIPAS<span>GYM</span> <small class="badge-admin">ADMIN</small></div>
             <nav class="sidebar-nav">
@@ -79,7 +72,7 @@ $dias_semana = [
                 <a href="admin_aulas.php" class="nav-item active">📅 Aulas e Horários</a>
                 <a href="admin_modalidades.php" class="nav-item">🏷️ Gerir Modalidades</a>
                 <a href="admin_planos.php" class="nav-item">💳 Planos de Inscrição</a>
-                <a href="admin_avaliacoes.php" class="nav-item">⭐ Feedback dos Sócios</a>
+                <a href="admin_equipamentos.php" class="nav-item">🏋️ Equipamentos</a>
                 <hr class="sidebar-divider">
                 <a href="index.php" class="nav-item view-site">🌐 Ver Site Público</a>
                 <a href="logout.php" class="nav-item logout">🚪 Sair</a>
@@ -92,9 +85,7 @@ $dias_semana = [
             </header>
 
             <?php if ($mensagem): ?>
-                <div class="alert-success-aula">
-                    <?php echo htmlspecialchars($mensagem); ?>
-                </div>
+                <div class="alert-success-aula"><?php echo htmlspecialchars($mensagem); ?></div>
             <?php endif; ?>
 
             <section class="admin-content-box box-create-aula">
@@ -107,21 +98,37 @@ $dias_semana = [
                         <select name="modalidade" required class="input-aula w-modalidade">
                             <option value="">(Escolher)</option>
                             <?php foreach ($modalidades as $mod): ?>
-                                <option value="<?php echo $mod['id']; ?>"><?php echo htmlspecialchars($mod['nome']); ?></option>
+                                <option value="<?php echo $mod['id']; ?>">
+                                    <?php echo htmlspecialchars($mod['nome']); ?>
+                                </option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div>
-                        <label class="form-label-aula">Treinador / Instrutor:</label>
+                        <label class="form-label-aula">Treinador:</label>
                         <select name="id_instrutor" required class="input-aula w-modalidade">
                             <?php if (count($lista_instrutores) > 0): ?>
-                                <option value="">(Escolher Treinador Real)</option>
+                                <option value="">(Escolher Treinador)</option>
                                 <?php foreach ($lista_instrutores as $ins): ?>
-                                    <option value="<?php echo $ins['id']; ?>"><?php echo htmlspecialchars($ins['nome']); ?></option>
+                                    <option value="<?php echo $ins['id']; ?>">
+                                        <?php echo htmlspecialchars($ins['nome']); ?>
+                                    </option>
                                 <?php endforeach; ?>
                             <?php else: ?>
-                                <option value="" disabled selected>Nenhum treinador disponível. Ative um na Gestão de Utilizadores!</option>
+                                <option value="" disabled selected>Nenhum treinador disponível</option>
                             <?php endif; ?>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-aula">Equipamento (opcional):</label>
+                        <select name="id_equipamento" class="input-aula w-modalidade">
+                            <option value="">Sem equipamento específico</option>
+                            <?php foreach ($equipamentos as $eq): ?>
+                                <option value="<?php echo $eq['id']; ?>">
+                                    <?php echo htmlspecialchars($eq['nome']); ?>
+                                    (<?php echo htmlspecialchars($eq['estado']); ?>)
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                     <div>
@@ -136,7 +143,7 @@ $dias_semana = [
                         </select>
                     </div>
                     <div>
-                        <label class="form-label-aula">Hora (Ex: 18:00):</label>
+                        <label class="form-label-aula">Hora:</label>
                         <input type="time" name="hora" required class="input-time-aula">
                     </div>
                     <div>
@@ -159,6 +166,7 @@ $dias_semana = [
                             <tr>
                                 <th>Modalidade</th>
                                 <th>Treinador</th>
+                                <th>Equipamento</th>
                                 <th>Dia</th>
                                 <th>Hora</th>
                                 <th>Lotação</th>
@@ -167,18 +175,19 @@ $dias_semana = [
                         </thead>
                         <tbody>
                             <?php if (empty($aulas)): ?>
-                                <tr><td colspan="6" class="text-center">Não existem aulas criadas.</td></tr>
+                                <tr><td colspan="7" class="text-center">Não existem aulas criadas.</td></tr>
                             <?php else: ?>
                                 <?php foreach ($aulas as $aula): ?>
-                                    <?php 
-                                        $vagas_ocupadas = contar_inscritos($aula['id']); 
-                                    ?>
+                                    <?php $vagas_ocupadas = contar_inscritos($aula['id']); ?>
                                     <tr>
                                         <td><strong><?php echo htmlspecialchars($aula['modalidade']); ?></strong></td>
+                                        <td><?php echo htmlspecialchars($aula['instrutor'] ?? 'Não atribuído'); ?></td>
                                         <td>
-                                            <?php 
-                                                echo htmlspecialchars($aula['instrutor'] ?? $aula['nome_instrutor'] ?? 'Não atribuído'); 
-                                            ?>
+                                            <?php if (!empty($aula['equipamento_nome'])): ?>
+                                                <span class="badge-equipamento"><?php echo htmlspecialchars($aula['equipamento_nome']); ?></span>
+                                            <?php else: ?>
+                                                <span class="badge-sem-equipamento">—</span>
+                                            <?php endif; ?>
                                         </td>
                                         <td><?php echo htmlspecialchars($aula['dia_semana']); ?></td>
                                         <td><?php echo htmlspecialchars($aula['hora_inicio']); ?></td>
@@ -188,7 +197,7 @@ $dias_semana = [
                                             </span>
                                         </td>
                                         <td>
-                                            <form method="POST" onsubmit="return confirm('Apagar esta aula? As inscrições feitas serão perdidas.');">
+                                            <form method="POST" onsubmit="return confirm('Apagar esta aula?');">
                                                 <input type="hidden" name="id_aula" value="<?php echo $aula['id']; ?>">
                                                 <button type="submit" name="btn_apagar_aula" class="btn-delete-aula">Apagar</button>
                                             </form>
@@ -200,6 +209,7 @@ $dias_semana = [
                     </table>
                 </div>
             </section>
+
         </main>
     </div>
 </body>

@@ -77,26 +77,6 @@ function apagar_modalidade(int $id): bool {
     return $stmt->execute([$id]);
 }
 
-function get_aulas(): array {
-    return get_db()->query('
-        SELECT aula.*, modalidade.nome AS modalidade, instrutor.nome AS instrutor
-        FROM aula
-        LEFT JOIN modalidade ON aula.id_modalidade = modalidade.id
-        LEFT JOIN instrutor  ON aula.id_instrutor  = instrutor.id
-    ')->fetchAll();
-}
-
-function get_aula_by_id(int $id): array|false {
-    $stmt = get_db()->prepare('
-        SELECT aula.*, modalidade.nome AS modalidade, instrutor.nome AS instrutor
-        FROM aula
-        LEFT JOIN modalidade ON aula.id_modalidade = modalidade.id
-        LEFT JOIN instrutor  ON aula.id_instrutor  = instrutor.id
-        WHERE aula.id = ?
-    ');
-    $stmt->execute([$id]);
-    return $stmt->fetch();
-}
 
 function inscrever_em_aula(int $id_utilizador, int $id_aula): bool {
     try {
@@ -396,3 +376,107 @@ function get_avaliacoes_por_treinador($id_utilizador_treinador) {
     $stmt->execute([$id_utilizador_treinador]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+
+// ═════════════════════════════════════════
+// EQUIPAMENTOS
+// ═════════════════════════════════════════
+ 
+function verificar_tabela_equipamentos(): void {
+    get_db()->exec("
+        CREATE TABLE IF NOT EXISTS equipamento (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            nome         TEXT    NOT NULL,
+            categoria    TEXT    NOT NULL DEFAULT 'Geral',
+            descricao    TEXT,
+            quantidade   INTEGER NOT NULL DEFAULT 1,
+            estado       TEXT    NOT NULL DEFAULT 'Disponível'
+                                 CHECK(estado IN ('Disponível','Em Manutenção','Fora de Serviço')),
+            imagem       TEXT,
+            data_registo TEXT    NOT NULL DEFAULT (date('now'))
+        )
+    ");
+    // Garante que a coluna id_equipamento existe na tabela aula
+    try {
+        get_db()->exec("ALTER TABLE aula ADD COLUMN id_equipamento INTEGER REFERENCES equipamento(id) ON DELETE SET NULL");
+    } catch (Exception $e) {
+        // Coluna já existe — ignorar
+    }
+}
+ 
+function get_equipamentos(): array {
+    verificar_tabela_equipamentos();
+    return get_db()->query('SELECT * FROM equipamento ORDER BY categoria, nome')->fetchAll();
+}
+ 
+function get_equipamento_by_id(int $id): array|false {
+    verificar_tabela_equipamentos();
+    $stmt = get_db()->prepare('SELECT * FROM equipamento WHERE id = ?');
+    $stmt->execute([$id]);
+    return $stmt->fetch();
+}
+ 
+function get_categorias_equipamentos(): array {
+    verificar_tabela_equipamentos();
+    return get_db()->query("SELECT DISTINCT categoria FROM equipamento ORDER BY categoria")->fetchAll(PDO::FETCH_COLUMN);
+}
+ 
+function criar_equipamento(string $nome, string $categoria, string $descricao, int $quantidade, string $estado, string $imagem): bool {
+    verificar_tabela_equipamentos();
+    $stmt = get_db()->prepare('INSERT INTO equipamento (nome, categoria, descricao, quantidade, estado, imagem) VALUES (?, ?, ?, ?, ?, ?)');
+    return $stmt->execute([$nome, $categoria, $descricao, $quantidade, $estado, $imagem]);
+}
+ 
+function editar_equipamento(int $id, string $nome, string $categoria, string $descricao, int $quantidade, string $estado, string $imagem): bool {
+    verificar_tabela_equipamentos();
+    $stmt = get_db()->prepare('UPDATE equipamento SET nome = ?, categoria = ?, descricao = ?, quantidade = ?, estado = ?, imagem = ? WHERE id = ?');
+    return $stmt->execute([$nome, $categoria, $descricao, $quantidade, $estado, $imagem, $id]);
+}
+ 
+function apagar_equipamento(int $id): bool {
+    verificar_tabela_equipamentos();
+    $stmt = get_db()->prepare('DELETE FROM equipamento WHERE id = ?');
+    return $stmt->execute([$id]);
+}
+ 
+function alterar_estado_equipamento(int $id, string $estado): bool {
+    verificar_tabela_equipamentos();
+    $stmt = get_db()->prepare("UPDATE equipamento SET estado = ? WHERE id = ?");
+    return $stmt->execute([$estado, $id]);
+}
+ 
+// get_aulas e get_aula_by_id já existem — substituir pelas versões abaixo
+// que fazem JOIN ao equipamento. APAGA as originais e usa estas:
+ 
+function get_aulas(): array {
+    verificar_tabela_equipamentos();
+    return get_db()->query('
+        SELECT aula.*,
+               modalidade.nome  AS modalidade,
+               instrutor.nome   AS instrutor,
+               equipamento.nome AS equipamento_nome,
+               equipamento.estado AS equipamento_estado
+        FROM aula
+        LEFT JOIN modalidade  ON aula.id_modalidade  = modalidade.id
+        LEFT JOIN instrutor   ON aula.id_instrutor   = instrutor.id
+        LEFT JOIN equipamento ON aula.id_equipamento = equipamento.id
+    ')->fetchAll();
+}
+ 
+function get_aula_by_id(int $id): array|false {
+    verificar_tabela_equipamentos();
+    $stmt = get_db()->prepare('
+        SELECT aula.*,
+               modalidade.nome  AS modalidade,
+               instrutor.nome   AS instrutor,
+               equipamento.nome AS equipamento_nome,
+               equipamento.estado AS equipamento_estado
+        FROM aula
+        LEFT JOIN modalidade  ON aula.id_modalidade  = modalidade.id
+        LEFT JOIN instrutor   ON aula.id_instrutor   = instrutor.id
+        LEFT JOIN equipamento ON aula.id_equipamento = equipamento.id
+        WHERE aula.id = ?
+    ');
+    $stmt->execute([$id]);
+    return $stmt->fetch();
+}
+ 
