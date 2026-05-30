@@ -95,7 +95,7 @@ if (isset($_GET['editar'])) {
                                 <label>Dia da Semana</label>
                                 <select name="dia_semana" required>
                                     <?php 
-                                    $dias = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
+                                    $dias = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
                                     foreach ($dias as $d) {
                                         $selected = ($d === $aula_em_edicao['dia_semana']) ? 'selected' : '';
                                         echo "<option value=\"$d\" $selected>$d</option>";
