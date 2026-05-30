@@ -38,6 +38,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user_id) {
 $aulas            = get_aulas();
 $minhas_inscricoes = [];
 
+// Lógica de filtro
+$f_modalidade = $_GET['f_modalidade'] ?? '';
+$f_treinador  = $_GET['f_treinador'] ?? '';
+$f_dia        = $_GET['f_dia'] ?? '';
+$f_hora       = $_GET['f_hora'] ?? '';
+
+$aulas_filtradas = $aulas;
+
+if ($f_modalidade !== '' || $f_treinador !== '' || $f_dia !== '' || $f_hora !== '') {
+    $aulas_filtradas = array_filter($aulas, function($aula) use ($f_modalidade, $f_treinador, $f_dia, $f_hora) {
+        $match = true;
+        
+        if ($f_modalidade !== '' && strcasecmp($aula['modalidade'] ?? '', $f_modalidade) !== 0) {
+            $match = false;
+        }
+        if ($f_treinador !== '' && stripos($aula['instrutor'] ?? '', $f_treinador) === false) {
+            $match = false;
+        }
+        if ($f_dia !== '') {
+            $dia_aula = $aula['dia_semana'] ?? '';
+            if (stripos($dia_aula, $f_dia) === false && stripos($f_dia, $dia_aula) === false) {
+                $match = false;
+            }
+        }
+        if ($f_hora !== '' && strpos($aula['hora_inicio'] ?? '', $f_hora) !== 0) {
+            $match = false;
+        }
+        
+        return $match;
+    });
+}
+
 if ($user_id) {
     $inscricoes = get_inscricoes_utilizador($user_id);
     foreach ($inscricoes as $insc) {
@@ -69,6 +101,7 @@ try {
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/layout.css">
     <link rel="stylesheet" href="assets/css/classes.css">
+    <link rel="stylesheet" href="assets/css/filter_classes.css">
 </head>
 <body>
 
@@ -148,11 +181,56 @@ try {
             <div class="linha-decorativa"></div>
         </div>
 
+        <div class="filters-container">
+            <form method="GET" action="classes.php" class="filters-form">
+                <div class="filter-group">
+                    <label for="f_modalidade">Modalidade:</label>
+                    <select name="f_modalidade" id="f_modalidade" class="filter-input">
+                        <option value="">Todas</option>
+                        <?php foreach ($modalidades_todas as $mod): ?>
+                            <option value="<?php echo htmlspecialchars($mod['nome']); ?>" <?php echo $f_modalidade === $mod['nome'] ? 'selected' : ''; ?>>
+                                <?php echo htmlspecialchars($mod['nome']); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="f_treinador">Treinador:</label>
+                    <input type="text" name="f_treinador" id="f_treinador" value="<?php echo htmlspecialchars($f_treinador); ?>" placeholder="Ex: João" class="filter-input">
+                </div>
+
+                <div class="filter-group">
+                    <label for="f_dia">Dia da Semana:</label>
+                    <select name="f_dia" id="f_dia" class="filter-input">
+                        <option value="">Todos</option>
+                        <option value="Segunda" <?php echo (stripos($f_dia, 'Segunda') !== false) ? 'selected' : ''; ?>>Segunda-feira</option>
+                        <option value="Terca" <?php echo (stripos($f_dia, 'Terca') !== false || stripos($f_dia, 'Terça') !== false) ? 'selected' : ''; ?>>Terça-feira</option>
+                        <option value="Quarta" <?php echo (stripos($f_dia, 'Quarta') !== false) ? 'selected' : ''; ?>>Quarta-feira</option>
+                        <option value="Quinta" <?php echo (stripos($f_dia, 'Quinta') !== false) ? 'selected' : ''; ?>>Quinta-feira</option>
+                        <option value="Sexta" <?php echo (stripos($f_dia, 'Sexta') !== false) ? 'selected' : ''; ?>>Sexta-feira</option>
+                        <option value="Sabado" <?php echo (stripos($f_dia, 'Sabado') !== false || stripos($f_dia, 'Sábado') !== false) ? 'selected' : ''; ?>>Sábado</option>
+                        <option value="Domingo" <?php echo (stripos($f_dia, 'Domingo') !== false) ? 'selected' : ''; ?>>Domingo</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="f_hora">Hora (Início):</label>
+                    <input type="time" name="f_hora" id="f_hora" value="<?php echo htmlspecialchars($f_hora); ?>" class="filter-input">
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn-yellow btn-filter">Filtrar</button>
+                    <a href="classes.php" class="btn-dark btn-filter-clear">Limpar</a>
+                </div>
+            </form>
+        </div>
+
         <div class="schedule-grid">
-            <?php if (empty($aulas)): ?>
-                <p class="text-center-muted">De momento, não existem aulas agendadas.</p>
+            <?php if (empty($aulas_filtradas)): ?>
+                <p class="text-center-muted">Não foram encontradas aulas com estes filtros.</p>
             <?php else: ?>
-                <?php foreach ($aulas as $aula): ?>
+                <?php foreach ($aulas_filtradas as $aula): ?>
                     <?php
                         $inscritos       = contar_inscritos($aula['id']);
                         $capacidade      = $aula['capacidade_max'];
@@ -174,7 +252,15 @@ try {
                         <h3><?php echo htmlspecialchars($aula['modalidade'] ?? 'Aula Geral'); ?></h3>
                         <p class="aula-info"><strong>Dia:</strong> <?php echo htmlspecialchars($aula['dia_semana']); ?></p>
                         <p class="aula-info"><strong>Hora:</strong> <?php echo htmlspecialchars($aula['hora_inicio']); ?></p>
-                        <p class="aula-info"><strong>Instrutor:</strong> <?php echo htmlspecialchars($aula['instrutor'] ?? 'A definir'); ?></p>
+                        <p class="aula-info"><strong>Instrutor:</strong> 
+                            <?php if (!empty($aula['id_instrutor'])): ?>
+                                <a href="treinador_detalhe.php?id=<?php echo $aula['id_instrutor']; ?>" class="link-treinador">
+                                    <?php echo htmlspecialchars($aula['instrutor'] ?? 'A definir'); ?>
+                                </a>
+                            <?php else: ?>
+                                <?php echo htmlspecialchars($aula['instrutor'] ?? 'A definir'); ?>
+                            <?php endif; ?>
+                        </p>
 
                         <?php if (!empty($aula['equipamento_nome'])): ?>
                             <p class="aula-info">
