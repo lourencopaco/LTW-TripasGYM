@@ -1,7 +1,6 @@
 <?php
 require_once 'Database.inc.php';
 
-
 session_start();
 
 $user_id = $_SESSION['user_id'] ?? null;
@@ -34,8 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user_id) {
         } else {
             $erro = "Erro ao cancelar a inscrição.";
         }
-    } 
-    elseif (isset($_POST['btn_avaliar_aula'])) {
+    } elseif (isset($_POST['btn_avaliar_aula'])) {
         $id_aula_avaliar = (int)$_POST['id_aula'];
         $nota = (int)$_POST['classificacao'];
         $comentario = trim($_POST['comentario']);
@@ -53,9 +51,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user_id) {
     }
 }
 
-$aulas = get_aulas(); 
-$minhas_inscricoes = [];
+$modalidades_todas = [];
+try {
+    $modalidades_todas = get_modalidades();
+} catch (Exception $e) {
+    $modalidades_todas = [];
+}
 
+$aulas_todas = get_aulas(); 
+
+$f_modalidade = $_GET['f_modalidade'] ?? '';
+$f_treinador  = $_GET['f_treinador'] ?? '';
+$f_dia        = $_GET['f_dia'] ?? '';
+$f_hora       = $_GET['f_hora'] ?? '';
+
+$aulas = $aulas_todas; 
+
+if ($f_modalidade !== '' || $f_treinador !== '' || $f_dia !== '' || $f_hora !== '') {
+    $aulas = array_filter($aulas_todas, function($aula) use ($f_modalidade, $f_treinador, $f_dia, $f_hora) {
+        $match = true;
+        
+        if ($f_modalidade !== '' && strcasecmp($aula['modalidade'] ?? '', $f_modalidade) !== 0) {
+            $match = false;
+        }
+        if ($f_treinador !== '' && stripos($aula['instrutor'] ?? '', $f_treinador) === false) {
+            $match = false;
+        }
+        if ($f_dia !== '') {
+            $dia_aula = $aula['dia_semana'] ?? '';
+            if (stripos($dia_aula, $f_dia) === false && stripos($f_dia, $dia_aula) === false) {
+                $match = false;
+            }
+        }
+        if ($f_hora !== '' && strpos($aula['hora_inicio'] ?? '', $f_hora) !== 0) {
+            $match = false;
+        }
+        
+        return $match;
+    });
+}
+
+$minhas_inscricoes = [];
 if ($user_id) {
     $inscricoes = get_inscricoes_utilizador($user_id);
     foreach ($inscricoes as $insc) {
@@ -70,13 +106,6 @@ if ($user_id) {
         $foto_header = $dados_header['foto'];
     }
 }
-
-$modalidades_todas = [];
-try {
-    $modalidades_todas = get_modalidades();
-} catch (Exception $e) {
-    $modalidades_todas = [];
-}
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -86,6 +115,7 @@ try {
   <title>Aulas e Horários — TripasGYM</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/filter_classes.css">
 </head>
 <body>
 
@@ -154,10 +184,55 @@ try {
       <h2 class="main-page-title m-0 fs-28">PRÓXIMAS AULAS</h2>
       <div class="linha-decorativa"></div>
     </div>
+
+    <div class="filters-container">
+        <form method="GET" action="classes.php" class="filters-form">
+            <div class="filter-group">
+                <label for="f_modalidade">Modalidade:</label>
+                <select name="f_modalidade" id="f_modalidade" class="filter-input">
+                    <option value="">Todas</option>
+                    <?php foreach ($modalidades_todas as $mod): ?>
+                        <option value="<?= htmlspecialchars($mod['nome']) ?>" <?= $f_modalidade === $mod['nome'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($mod['nome']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="f_treinador">Treinador:</label>
+                <input type="text" name="f_treinador" id="f_treinador" value="<?= htmlspecialchars($f_treinador) ?>" placeholder="Ex: João" class="filter-input">
+            </div>
+
+            <div class="filter-group">
+                <label for="f_dia">Dia da Semana:</label>
+                <select name="f_dia" id="f_dia" class="filter-input">
+                    <option value="">Todos</option>
+                    <option value="Segunda" <?= (stripos($f_dia, 'Segunda') !== false) ? 'selected' : '' ?>>Segunda-feira</option>
+                    <option value="Terca" <?= (stripos($f_dia, 'Terca') !== false || stripos($f_dia, 'Terça') !== false) ? 'selected' : '' ?>>Terça-feira</option>
+                    <option value="Quarta" <?= (stripos($f_dia, 'Quarta') !== false) ? 'selected' : '' ?>>Quarta-feira</option>
+                    <option value="Quinta" <?= (stripos($f_dia, 'Quinta') !== false) ? 'selected' : '' ?>>Quinta-feira</option>
+                    <option value="Sexta" <?= (stripos($f_dia, 'Sexta') !== false) ? 'selected' : '' ?>>Sexta-feira</option>
+                    <option value="Sabado" <?= (stripos($f_dia, 'Sabado') !== false || stripos($f_dia, 'Sábado') !== false) ? 'selected' : '' ?>>Sábado</option>
+                    <option value="Domingo" <?= (stripos($f_dia, 'Domingo') !== false) ? 'selected' : '' ?>>Domingo</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="f_hora">Hora (Início):</label>
+                <input type="time" name="f_hora" id="f_hora" value="<?= htmlspecialchars($f_hora) ?>" class="filter-input">
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn-yellow btn-filter">Filtrar</button>
+                <a href="classes.php" class="btn-dark btn-filter-clear">Limpar</a>
+            </div>
+        </form>
+    </div>
     
     <div class="schedule-grid">
         <?php if (empty($aulas)): ?>
-            <p class="text-center-muted">De momento, não existem aulas agendadas.</p>
+            <p class="text-center-muted" style="grid-column: 1 / -1;">Não foram encontradas aulas com estes filtros.</p>
         <?php else: ?>
             <?php foreach ($aulas as $aula): ?>
                 <?php 
@@ -166,11 +241,22 @@ try {
                     $vagas_restantes = $capacidade - $inscritos;
                     $is_cheio = ($vagas_restantes <= 0);
                     $ja_inscrito = in_array($aula['id'], $minhas_inscricoes);
+                    
+                    $dias_formatados = [
+                        'Segunda' => 'Segunda-feira',
+                        'Terca'   => 'Terça-feira',
+                        'Quarta'  => 'Quarta-feira',
+                        'Quinta'  => 'Quinta-feira',
+                        'Sexta'   => 'Sexta-feira',
+                        'Sabado'  => 'Sábado',
+                        'Domingo' => 'Domingo'
+                    ];
+                    $dia_bonito = $dias_formatados[$aula['dia_semana']] ?? $aula['dia_semana'];
                 ?>
                 
                 <div class="aula-card">
                     <h3><?= htmlspecialchars($aula['modalidade'] ?? 'Aula Geral') ?></h3>
-                    <p class="aula-info"><strong>Dia:</strong> <?= htmlspecialchars($aula['dia_semana']) ?></p>
+                    <p class="aula-info"><strong>Dia:</strong> <?= htmlspecialchars($dia_bonito) ?></p>
                     <p class="aula-info"><strong>Hora:</strong> <?= htmlspecialchars($aula['hora_inicio']) ?></p>
                     
                     <p class="aula-info"><strong>Instrutor:</strong> 
@@ -249,7 +335,7 @@ try {
       <div class="footer-grid">
         <div class="footer-cta">
           <h2>ADERE AO <span>TRIPASGYM!</span></h2>
-          <p>Inscreve-te já e começa a transformar o teu corpo hoje!</p>
+          <p>Inscreve-te já e começa a transformar o teu body hoje!</p>
           <a href="planos.php" class="btn-yellow">VER PLANOS</a>
         </div>
         <div class="footer-column">
