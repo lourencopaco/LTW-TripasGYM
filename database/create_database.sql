@@ -1,44 +1,35 @@
 PRAGMA foreign_keys = ON;
 
--- ─────────────────────────────────────────
--- PLANOS DE SUBSCRIÇÃO
--- ─────────────────────────────────────────
+
 CREATE TABLE IF NOT EXISTS plano (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    nome        TEXT    NOT NULL UNIQUE,          -- ex: "Low Cost", "Premium"
+    nome        TEXT    NOT NULL UNIQUE,          
     preco_mensal REAL   NOT NULL,
     descricao   TEXT
 );
 
--- ─────────────────────────────────────────
--- UTILIZADORES (SÓCIOS + ADMINS)
--- ─────────────────────────────────────────
+
 CREATE TABLE IF NOT EXISTS utilizador (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     username     TEXT    NOT NULL UNIQUE,
-    password     TEXT    NOT NULL,                -- hash bcrypt / password_hash()
+    password     TEXT    NOT NULL,                
     nome         TEXT    NOT NULL,
     email        TEXT    NOT NULL UNIQUE,
     telemovel    TEXT,
-    data_nasc    TEXT,                            -- formato ISO: YYYY-MM-DD
+    data_nasc    TEXT,                            
     tipo         TEXT    NOT NULL DEFAULT 'socio' CHECK(tipo IN ('socio','admin')),
     id_plano     INTEGER REFERENCES plano(id) ON DELETE SET NULL,
     data_registo TEXT    NOT NULL DEFAULT (date('now'))
 );
 
--- ─────────────────────────────────────────
--- MODALIDADES (CYCLING, HIIT, ZUMBA…)
--- ─────────────────────────────────────────
+
 CREATE TABLE IF NOT EXISTS modalidade (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     nome      TEXT    NOT NULL UNIQUE,
     descricao TEXT,
-    imagem    TEXT                                -- caminho ex: assets/images/classes/hiit.png
+    imagem    TEXT                               
 );
 
--- ─────────────────────────────────────────
--- INSTRUTORES
--- ─────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS instrutor (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     nome      TEXT    NOT NULL,
@@ -46,33 +37,24 @@ CREATE TABLE IF NOT EXISTS instrutor (
     foto      TEXT
 );
 
--- ─────────────────────────────────────────
--- AULAS (SESSÕES COM HORÁRIO)
--- ─────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS aula (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     id_modalidade  INTEGER NOT NULL REFERENCES modalidade(id) ON DELETE CASCADE,
     id_instrutor   INTEGER REFERENCES instrutor(id) ON DELETE SET NULL,
     dia_semana     TEXT    NOT NULL CHECK(dia_semana IN ('Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo')),
-    hora_inicio    TEXT    NOT NULL,              -- formato HH:MM
+    hora_inicio    TEXT    NOT NULL,              
     duracao_min    INTEGER NOT NULL DEFAULT 60,
     capacidade_max INTEGER NOT NULL DEFAULT 20
 );
 
--- ─────────────────────────────────────────
--- INSCRIÇÕES DE SÓCIOS EM AULAS
--- ─────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS inscricao (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilizador  INTEGER NOT NULL REFERENCES utilizador(id) ON DELETE CASCADE,
     id_aula        INTEGER NOT NULL REFERENCES aula(id) ON DELETE CASCADE,
     data_inscricao TEXT    NOT NULL DEFAULT (date('now')),
-    UNIQUE(id_utilizador, id_aula)               -- sem inscrições duplicadas
+    UNIQUE(id_utilizador, id_aula)               
 );
 
--- ─────────────────────────────────────────
--- MENSAGENS DE CONTACTO
--- ─────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS mensagem_contacto (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     nome        TEXT    NOT NULL,
@@ -80,20 +62,15 @@ CREATE TABLE IF NOT EXISTS mensagem_contacto (
     assunto     TEXT,
     mensagem    TEXT    NOT NULL,
     data_envio  TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
-    lida        INTEGER NOT NULL DEFAULT 0 -- 0 para não lida, 1 para lida
+    lida        INTEGER NOT NULL DEFAULT 0 
 );
 
-
--- ═════════════════════════════════════════
--- DADOS DE EXEMPLO
--- ═════════════════════════════════════════
 
 INSERT INTO plano (nome, preco_mensal, descricao) VALUES
     ('Low Cost',  19.99, 'Acesso ao ginásio em horas de menor afluência'),
     ('Standard',  29.99, 'Acesso ilimitado ao ginásio'),
     ('Premium',   49.99, 'Acesso ilimitado + aulas de grupo incluídas');
 
--- password de exemplo: "admin123" (em produção usa password_hash())
 INSERT INTO utilizador (username, password, nome, email, tipo) VALUES
     ('admin', '$2y$10$exampleHashHere', 'Administrador', 'admin@tripasgym.pt', 'admin');
 
@@ -115,15 +92,15 @@ INSERT INTO instrutor (nome, email) VALUES
     ('Sofia Lima',      'sofia@tripasgym.pt');
 
 INSERT INTO aula (id_modalidade, id_instrutor, dia_semana, hora_inicio, duracao_min, capacidade_max) VALUES
-    (2, 1, 'Segunda', '18:00', 60, 15),   -- HIIT à Segunda
-    (3, 3, 'Segunda', '19:00', 60, 20),   -- Zumba à Segunda
-    (3, 3, 'Quarta',  '18:00', 60, 20),   -- Zumba à Quarta
-    (3, 3, 'Quarta',  '19:00', 60, 20),   -- Zumba à Quarta
-    (3, 3, 'Sexta',   '18:00', 60, 20),   -- Zumba à Sexta
-    (1, 2, 'Terça',   '07:00', 45, 12),   -- Cycling à Terça
-    (5, 1, 'Quinta',  '10:00', 60, 10);   -- Pilates à Quinta
+    (2, 1, 'Segunda', '18:00', 60, 15),   
+    (3, 3, 'Segunda', '19:00', 60, 20),   
+    (3, 3, 'Quarta',  '18:00', 60, 20),   
+    (3, 3, 'Quarta',  '19:00', 60, 20),  
+    (3, 3, 'Sexta',   '18:00', 60, 20),   
+    (1, 2, 'Terça',   '07:00', 45, 12),   
+    (5, 1, 'Quinta',  '10:00', 60, 10);   
 
 INSERT INTO inscricao (id_utilizador, id_aula) VALUES
-    (2, 1), (2, 3),   -- João está no HIIT e Zumba
-    (3, 3), (3, 7);   -- Ana está na Zumba e Pilates
+    (2, 1), (2, 3),   
+    (3, 3), (3, 7);   
 

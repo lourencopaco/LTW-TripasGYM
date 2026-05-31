@@ -153,7 +153,10 @@ $utilizadores = $db->query("SELECT id, username, nome, email, telemovel, id_plan
     <div class="admin-container">
         
         <aside class="admin-sidebar">
-            <div class="sidebar-logo">🏋️ TRIPAS<span>GYM</span> <small class="badge-admin">ADMIN</small></div>
+            <div class="sidebar-logo">
+                🏋️ TRIPAS<span>GYM</span> <small class="badge-admin">ADMIN</small>
+            </div>
+            
             <nav class="sidebar-nav">
                 <a href="admin.php" class="nav-item">📊 Visão Geral</a>
                 <a href="admin_membros.php" class="nav-item active">👥 Gerir Utilizadores</a>

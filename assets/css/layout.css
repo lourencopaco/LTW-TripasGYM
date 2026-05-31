@@ -444,7 +444,7 @@ footer {
 
 .form-group-rating input[type="number"]:focus,
 .form-group-review textarea:focus {
-    border-color: #fcd34d; /* Amarelo TripasGYM */
+    border-color: #fcd34d; 
     outline: none;
     box-shadow: 0 0 0 2px rgba(252, 211, 77, 0.3);
 }
@@ -466,21 +466,18 @@ footer {
     color: #333;
 }
 
-/* --- ESTILO DO LINK DO TREINADOR NA LISTA DE AULAS --- */
 .link-treinador {
-    color: #111e47; /* Azul escuro do TripasGYM */
+    color: #111e47; 
     text-decoration: underline;
     font-weight: 600;
     transition: color 0.2s ease;
 }
 
 .link-treinador:hover {
-    color: #ffcc00; /* Fica amarelo quando passas o rato por cima */
+    color: #ffcc00; 
 }
 
-/* =========================================
-   Destaque / CTA para Equipamentos
-   ========================================= */
+
 .cta-equipamentos {
     display: flex;
     justify-content: center;
@@ -490,20 +487,18 @@ footer {
     width: 100%;
 }
 
-/* Estilo base do botão */
 .cta-equipamentos .btn-dark {
     padding: 12px 30px;
     font-weight: bold;
     text-transform: uppercase;
     letter-spacing: 1px;
-    text-decoration: none; /* 1. RETIRA O SUBLINHADO */
-    border: 2px solid #111e47; /* Cria uma borda igual à cor escura do vosso tema */
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; /* Transição suave */
+    text-decoration: none; 
+    border: 2px solid #111e47; 
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; 
 }
 
-/* 2. EFEITO AO PASSAR O RATO (HOVER) */
 .cta-equipamentos .btn-dark:hover {
-    background-color: #ffcc00; /* O amarelo do vosso design (podes ajustar o código hexadecimal se usarem outro tom, ex: #ffb703) */
-    color: #111e47;            /* O texto fica escuro para haver um bom contraste sobre o amarelo */
-    border-color: #ffcc00;     /* A borda também muda para amarelo */
+    background-color: #ffcc00; 
+    color: #111e47;            
+    border-color: #ffcc00;     
 }

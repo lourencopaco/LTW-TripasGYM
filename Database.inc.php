@@ -13,11 +13,9 @@ function get_db(): PDO {
     return $db;
 }
 
-// CORREÇÃO: Removido o 'int' antes de $id_plano e adicionada a lógica de conversão para null
 function criar_utilizador(string $username, string $password, string $nome, string $email, string $telemovel, $id_plano): bool {
     $hash = password_hash($password, PASSWORD_BCRYPT);
     
-    // Se o plano for 0 (Nenhum), guardamos como NULL na base de dados para não quebrar a Foreign Key
     $plano_val = ($id_plano === 0 || empty($id_plano)) ? null : (int)$id_plano;
     
     $stmt = get_db()->prepare(

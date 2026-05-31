@@ -1,4 +1,4 @@
-# ltw01g01
+# ltw05g06
 
 ## Features
 
@@ -29,6 +29,7 @@
 **Extra:**
 - [x] Membership plans.
 - [x] Modalities management.
+- [x] Equipments management by trainers.
 
 
 ## Running
@@ -38,6 +39,6 @@
 
 ## Credentials
 
-- admin/p4s5w0rd
-- member/1234
-- trainer/1234
+- admin/Adminadmin1.
+- member/Membermember1.
+- trainer/Trainertrainer1.

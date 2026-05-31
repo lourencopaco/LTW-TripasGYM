@@ -20,11 +20,9 @@ if (!$dados_user) {
     exit;
 }
 
-// Verifica se o utilizador logado é um treinador
 $is_treinador = (isset($dados_user['is_treinador']) && $dados_user['is_treinador'] == 1);
 $dados_instrutor = null;
 
-// Se for treinador, vai buscar os dados extra à tabela instrutor
 if ($is_treinador) {
     $stmt_ins = $db->prepare('SELECT biografia, especializacoes, certificacoes FROM instrutor WHERE id_utilizador = ?');
     $stmt_ins->execute([$user_id]);
@@ -90,7 +88,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
 
         if (empty($erro)) {
             try {
-                // Atualiza a tabela base de utilizador
                 $stmt = $db->prepare('UPDATE utilizador SET nome = ?, email = ?, telemovel = ?, foto = ? WHERE id = ?');
                 $stmt->execute([$novo_nome, $novo_email, $novo_telemovel, $caminho_foto, $user_id]);
 
@@ -100,7 +97,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
                     $stmt_pass->execute([$hash, $user_id]);
                 }
 
-                // Se for treinador, atualiza também a tabela instrutor
                 if ($is_treinador) {
                     $bio = trim($_POST['biografia'] ?? '');
                     $esp = trim($_POST['especializacoes'] ?? '');
@@ -109,7 +105,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['btn_atualizar'])) {
                     $stmt_update_ins = $db->prepare('UPDATE instrutor SET biografia = ?, especializacoes = ?, certificacoes = ? WHERE id_utilizador = ?');
                     $stmt_update_ins->execute([$bio, $esp, $cert, $user_id]);
                     
-                    // Atualiza os dados na variável para mostrar no formulário imediatamente
                     $dados_instrutor['biografia'] = $bio;
                     $dados_instrutor['especializacoes'] = $esp;
                     $dados_instrutor['certificacoes'] = $cert;

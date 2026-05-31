@@ -191,7 +191,6 @@
     font-weight: normal;
 }
 
-/* --- SECÇÃO DO TREINADOR NO PERFIL --- */
 .perfil-divider {
     border: 0;
     height: 1px;
@@ -207,6 +206,6 @@
     box-sizing: border-box;
     font-family: inherit;
     font-size: 14px;
-    resize: vertical; /* Permite ao utilizador esticar a caixa apenas para baixo */
+    resize: vertical; 
     min-height: 100px;
 }
